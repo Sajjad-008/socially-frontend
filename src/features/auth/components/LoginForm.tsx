@@ -2,11 +2,10 @@ import { useState, type FormEvent } from 'react'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import PasswordInput from '@/components/ui/PasswordInput'
-import {
-  validateLoginForm,
-  type AuthValidationErrors,
-} from '@/features/auth/validation'
+import { loginSchema } from '@/schemas/auth'
 import { authService } from '@/services/authService'
+
+type AuthValidationErrors = { email?: string; password?: string }
 
 interface LoginFormProps {
   onSuccess: () => void
@@ -23,11 +22,25 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
     event.preventDefault()
     if (isSubmitting) return
 
-    const validationErrors = validateLoginForm({ email, password })
-    setErrors(validationErrors)
+    const validation = loginSchema.safeParse({ email, password })
     setFormError('')
 
-    if (Object.keys(validationErrors).length > 0) return
+    if (!validation.success) {
+      const validationErrors: AuthValidationErrors = {}
+      for (const issue of validation.error.issues) {
+        const field = issue.path[0]
+        if (
+          (field === 'email' || field === 'password') &&
+          !validationErrors[field]
+        ) {
+          validationErrors[field] = issue.message
+        }
+      }
+      setErrors(validationErrors)
+      return
+    }
+
+    setErrors({})
 
     setIsSubmitting(true)
     try {
