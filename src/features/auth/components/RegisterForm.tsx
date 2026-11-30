@@ -3,11 +3,11 @@ import { authService } from '@/services/authService'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import PasswordInput from '@/components/ui/PasswordInput'
-import {
-  validateRegisterForm,
-  type AuthValidationErrors,
-  type RegisterFormValues,
-} from '@/features/auth/validation'
+import { registerSchema } from '@/schemas/auth'
+import { z } from 'zod'
+
+type RegisterFormValues = z.infer<typeof registerSchema>
+type AuthValidationErrors = Partial<Record<keyof RegisterFormValues, string>>
 
 const initialValues: RegisterFormValues = {
   name: '',
@@ -31,12 +31,28 @@ export default function RegisterForm() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const validationErrors = validateRegisterForm(values)
-    setErrors(validationErrors)
+    if (isSubmitting) return
+
+    const validation = registerSchema.safeParse(values)
     setSubmitError('')
     setSuccessMessage('')
 
-    if (Object.keys(validationErrors).length > 0) return
+    if (!validation.success) {
+      const validationErrors: AuthValidationErrors = {}
+      for (const issue of validation.error.issues) {
+        const field = issue.path[0]
+        if (
+          (field === 'name' || field === 'email' || field === 'password') &&
+          !validationErrors[field]
+        ) {
+          validationErrors[field] = issue.message
+        }
+      }
+      setErrors(validationErrors)
+      return
+    }
+
+    setErrors({})
 
     setIsSubmitting(true)
     try {
