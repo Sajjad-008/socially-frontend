@@ -7,25 +7,35 @@ export interface User {
   bio?: string
   location?: string
   website?: string
-  joinedAt: string // ISO
-  followingIds: string[] // کاربرانی که این کاربر دنبال می‌کند
-}
-
-export interface Post {
-  id: string
-  authorId: string
-  text: string
-  createdAt: string // ISO
-  likedByIds: string[] // شمارنده لایک = طول این آرایه
-  commentsCount: number
+  joinedAt: string
+  /** قدیمی (mock). با API خالی است؛ از followingCount استفاده کنید. */
+  followingIds: string[]
+  followersCount?: number
+  followingCount?: number
+  postsCount?: number
 }
 
 export interface Comment {
   id: string
   postId: string
-  authorId: string
+  /** API برای کامنت id نویسنده نمی‌دهد */
+  authorId?: string
+  author?: User
   text: string
-  createdAt: string // ISO
+  createdAt: string
+}
+
+export interface Post {
+  id: string
+  authorId: string
+  author?: User
+  text: string
+  image?: string
+  createdAt: string
+  likedByIds: string[]
+  commentsCount: number
+  /** API کامنت‌ها را داخل خود پست می‌دهد */
+  comments?: Comment[]
 }
 
 export type NotificationType = 'like' | 'comment'
@@ -33,10 +43,10 @@ export type NotificationType = 'like' | 'comment'
 export interface Notification {
   id: string
   type: NotificationType
-  recipientId: string // صاحب پست
-  actorId: string // کسی که لایک یا کامنت کرده
+  recipientId: string
+  actorId: string
   postId: string
-  commentText?: string // فقط برای type = 'comment'
-  createdAt: string // ISO
+  commentText?: string
+  createdAt: string
   read: boolean
 }

@@ -22,7 +22,7 @@ export default function AppRouter() {
         <Route element={<ProtectedRoute />}>
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/users/:userId" element={<UserProfilePage />} />
+          <Route path="/profile/:username" element={<UserProfilePage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

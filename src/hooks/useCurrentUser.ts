@@ -1,23 +1,16 @@
-import { useEffect } from 'react'
+import { useProfileQuery } from '@/queries/profile'
 import { useSession } from '@/hooks/useSession'
-import { useUsersStore } from '@/store/usersStore'
-import { getFollowersCount } from '@/utils/userSelectors'
 
 export function useCurrentUser() {
-  const { currentUserId } = useSession()
-  const users = useUsersStore((state) => state.users)
-  const fetchUsers = useUsersStore((state) => state.fetchUsers)
+  const { user: sessionUser, isLoading: sessionLoading } = useSession()
+  const profile = useProfileQuery(sessionUser?.username)
 
-  useEffect(() => {
-    fetchUsers()
-  }, [fetchUsers])
-
-  const user = currentUserId ? (users.find((u) => u.id === currentUserId) ?? null) : null
+  const user = profile.data ?? sessionUser
 
   return {
     user,
-    followersCount: user ? getFollowersCount(users, user.id) : 0,
-    isLoading: currentUserId != null && user === null,
+    followersCount: profile.data?.followersCount ?? 0,
+    isLoading: sessionLoading || (sessionUser !== null && profile.isPending),
   }
 }
 

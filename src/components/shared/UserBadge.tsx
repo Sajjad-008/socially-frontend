@@ -42,7 +42,7 @@ function UserBadge({ user, meta, layout = 'stacked', linked = true }: UserBadgeP
 
   return (
     <Link
-      to={`/users/${user.id}`}
+      to={`/profile/${user.username}`}
       className="group block min-w-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content-muted"
     >
       {content}
