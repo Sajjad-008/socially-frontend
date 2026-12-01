@@ -1,8 +1,13 @@
-import { IS_LOGGED_IN, CURRENT_USER_ID } from '@/config/session'
+import { useSessionQuery } from '@/queries/session'
 
 export function useSession() {
+  const { data, isPending } = useSessionQuery()
+  const user = data ?? null
+
   return {
-    isLoggedIn: IS_LOGGED_IN,
-    currentUserId: IS_LOGGED_IN ? CURRENT_USER_ID : null,
+    user,
+    isLoggedIn: user !== null,
+    isLoading: isPending,
+    currentUserId: user?.id ?? null,
   }
 }
