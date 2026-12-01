@@ -11,12 +11,12 @@ import { useUsersStore } from '@/store/usersStore'
 import { getFollowersCount } from '@/utils/userSelectors'
 
 export default function UserProfilePage() {
-  const { userId } = useParams()
+  const { username } = useParams()
   const { user: currentUser, followersCount: currentFollowers } = useCurrentUser()
   const users = useUsersStore((state) => state.users)
   const toggleFollow = useUsersStore((state) => state.toggleFollow)
 
-  if (currentUser && userId === currentUser.id) {
+  if (currentUser && username === currentUser.username) {
     return <Navigate to="/profile" replace />
   }
 
@@ -28,7 +28,7 @@ export default function UserProfilePage() {
     )
   }
 
-  const profileUser = users.find((candidate) => candidate.id === userId)
+  const profileUser = users.find((candidate) => candidate.username === username)
 
   return (
     <AppLayout

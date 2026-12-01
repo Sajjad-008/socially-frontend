@@ -30,7 +30,7 @@ function PostCard({
   commentsOpen = false,
   children,
 }: PostCardProps) {
-  const profilePath = `/users/${author.id}`
+  const profilePath = `/profile/${author.username}`
 
   return (
     <article className="rounded-xl border border-border bg-card p-6 shadow-sm">

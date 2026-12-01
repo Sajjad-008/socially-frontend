@@ -32,7 +32,7 @@ export default function ProfileSummaryCard({
       <ProfileStats
         className="w-full border-y border-border py-3"
         items={[
-          { label: 'Following', value: user.followingIds.length },
+          { label: 'Following', value: user.followingCount ?? user.followingIds.length },
           { label: 'Followers', value: followersCount },
         ]}
       />
