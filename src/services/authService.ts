@@ -1,7 +1,7 @@
 import { request } from '@/api/client'
 import { mapUser } from '@/api/mappers'
-import type { User } from '@/types'
 import type { ApiUser } from '@/types/api'
+import type { User } from '@/types'
 
 export interface RegisterCredentials {
   name: string
@@ -21,7 +21,6 @@ export const authService = {
       url: '/api/authentication/login',
       data: { email, password },
     })
-
     return mapUser(data.user)
   },
 
@@ -31,15 +30,11 @@ export const authService = {
       url: '/api/authentication/register',
       data: credentials,
     })
-
     return mapUser(data.user)
   },
 
   async logout(): Promise<void> {
-    await request({
-      method: 'POST',
-      url: '/api/authentication/logout',
-    })
+    await request({ method: 'POST', url: '/api/authentication/logout' })
   },
 }
 
