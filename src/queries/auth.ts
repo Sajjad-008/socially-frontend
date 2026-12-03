@@ -19,10 +19,20 @@ export function useRegisterMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (credentials: RegisterCredentials) =>
-      authService.register(credentials),
+    mutationFn: (credentials: RegisterCredentials) => authService.register(credentials),
     onSuccess: (user) => {
       queryClient.setQueryData<User | null>(queryKeys.session, user)
+    },
+  })
+}
+
+export function useLogoutMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => authService.logout(),
+    onSuccess: () => {
+      queryClient.clear()
     },
   })
 }
