@@ -3,7 +3,8 @@ import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import PasswordInput from '@/components/ui/PasswordInput'
 import { loginSchema } from '@/schemas/auth'
-import { authService } from '@/services/authService'
+import { ApiError } from '@/api/ApiError'
+import { useLoginMutation } from '@/queries/auth'
 
 type AuthValidationErrors = { email?: string; password?: string }
 
@@ -16,11 +17,11 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<AuthValidationErrors>({})
   const [formError, setFormError] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const loginMutation = useLoginMutation()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isSubmitting) return
+    if (loginMutation.isPending) return
 
     const validation = loginSchema.safeParse({ email, password })
     setFormError('')
@@ -42,16 +43,20 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
 
     setErrors({})
 
-    setIsSubmitting(true)
     try {
-      await authService.login(email, password)
+      await loginMutation.mutateAsync(validation.data)
       onSuccess()
     } catch (error) {
+      if (error instanceof ApiError) {
+        setErrors({
+          email: error.fieldErrors.email,
+          password: error.fieldErrors.password,
+        })
+        if (Object.keys(error.fieldErrors).length > 0) return
+      }
       setFormError(
         error instanceof Error ? error.message : 'Unable to log in right now.',
       )
-    } finally {
-      setIsSubmitting(false)
     }
   }
 
@@ -97,8 +102,8 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
           {formError}
         </p>
       )}
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? 'Logging in…' : 'Login'}
+      <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
+        {loginMutation.isPending ? 'Logging in…' : 'Login'}
       </Button>
     </form>
   )

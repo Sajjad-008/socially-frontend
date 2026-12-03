@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { authService } from '@/services/authService'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import PasswordInput from '@/components/ui/PasswordInput'
 import { registerSchema } from '@/schemas/auth'
 import { z } from 'zod'
+import { ApiError } from '@/api/ApiError'
+import { useRegisterMutation } from '@/queries/auth'
 
 type RegisterFormValues = z.infer<typeof registerSchema>
 type AuthValidationErrors = Partial<Record<keyof RegisterFormValues, string>>
@@ -15,27 +16,28 @@ const initialValues: RegisterFormValues = {
   password: '',
 }
 
-export default function RegisterForm() {
+interface RegisterFormProps {
+  onSuccess: () => void
+}
+
+export default function RegisterForm({ onSuccess }: RegisterFormProps) {
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState<AuthValidationErrors>({})
   const [submitError, setSubmitError] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const registerMutation = useRegisterMutation()
 
   const updateField = (field: keyof RegisterFormValues, value: string) => {
     setValues((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: undefined }))
     setSubmitError('')
-    setSuccessMessage('')
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (isSubmitting) return
+    if (registerMutation.isPending) return
 
     const validation = registerSchema.safeParse(values)
     setSubmitError('')
-    setSuccessMessage('')
 
     if (!validation.success) {
       const validationErrors: AuthValidationErrors = {}
@@ -54,17 +56,25 @@ export default function RegisterForm() {
 
     setErrors({})
 
-    setIsSubmitting(true)
     try {
-      await authService.register(values)
-      setSuccessMessage('Your account has been created. You can now sign in.')
+      await registerMutation.mutateAsync(validation.data)
       setValues(initialValues)
+      onSuccess()
     } catch (error) {
+      if (error instanceof ApiError) {
+        setErrors({
+          name: error.fieldErrors.name,
+          email: error.fieldErrors.email,
+          password: error.fieldErrors.password,
+        })
+        if (Object.keys(error.fieldErrors).length > 0) {
+          setSubmitError('')
+          return
+        }
+      }
       setSubmitError(
         error instanceof Error ? error.message : 'Unable to create your account.',
       )
-    } finally {
-      setIsSubmitting(false)
     }
   }
 
@@ -110,14 +120,8 @@ export default function RegisterForm() {
           {submitError}
         </p>
       )}
-      {successMessage && (
-        <p className="text-sm text-content-muted" role="status">
-          {successMessage}
-        </p>
-      )}
-
-      <Button type="submit" className="mt-1 w-full" disabled={isSubmitting}>
-        {isSubmitting ? 'Creating account...' : 'Create Account'}
+      <Button type="submit" className="mt-1 w-full" disabled={registerMutation.isPending}>
+        {registerMutation.isPending ? 'Creating account...' : 'Create Account'}
       </Button>
     </form>
   )
