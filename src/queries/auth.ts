@@ -1,0 +1,28 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { User } from '@/types'
+import { authService, type RegisterCredentials } from '@/services/authService'
+import { queryKeys } from './queryKeys'
+
+export function useLoginMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ email, password }: { email: string; password: string }) =>
+      authService.login(email, password),
+    onSuccess: (user) => {
+      queryClient.setQueryData<User | null>(queryKeys.session, user)
+    },
+  })
+}
+
+export function useRegisterMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (credentials: RegisterCredentials) =>
+      authService.register(credentials),
+    onSuccess: (user) => {
+      queryClient.setQueryData<User | null>(queryKeys.session, user)
+    },
+  })
+}
