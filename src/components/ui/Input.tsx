@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type {
   InputHTMLAttributes,
+  Ref,
   TextareaHTMLAttributes,
 } from 'react'
 
@@ -14,6 +15,7 @@ type SharedInputProps = {
 type SingleLineInputProps = SharedInputProps &
   Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'className'> & {
     multiline?: false
+    ref?: Ref<HTMLInputElement>
   }
 
 type MultilineInputProps = SharedInputProps &

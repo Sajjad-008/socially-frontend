@@ -1,8 +1,10 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import AuthLayout from '@/features/auth/components/AuthLayout'
 import RegisterForm from '@/features/auth/components/RegisterForm'
 
 export default function RegisterPage() {
+  const navigate = useNavigate()
+
   return (
     <AuthLayout
       title="Create your account"
@@ -19,7 +21,7 @@ export default function RegisterPage() {
         </p>
       }
     >
-      <RegisterForm />
+      <RegisterForm onSuccess={() => navigate('/', { replace: true })} />
     </AuthLayout>
   )
 }
