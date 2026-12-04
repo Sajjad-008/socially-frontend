@@ -20,7 +20,7 @@ function Avatar({ name, src, size = 'md' }: AvatarProps) {
 
   return (
     <div
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-green-100 font-semibold text-green-700 ${sizeClasses[size]}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-avatar font-semibold text-avatar-foreground ${sizeClasses[size]}`}
       role="img"
       aria-label={`${name} avatar`}
     >
