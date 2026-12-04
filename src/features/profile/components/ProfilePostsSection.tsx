@@ -1,11 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { HeartIcon, PostIcon } from '@/components/icons'
 import EmptyState from '@/components/ui/EmptyState'
 import Tabs from '@/components/ui/Tabs'
 import DeletePostDialog from '@/features/feed/components/DeletePostDialog'
 import PostComments from '@/features/feed/components/PostComments'
 import PostList from '@/features/feed/components/PostList'
-import { usePostsStore } from '@/store/postsStore'
+import {
+  useUserPostsQuery,
+  useUserLikesQuery,
+  useToggleLikeMutation,
+  useDeletePostMutation,
+} from '@/queries/posts'
 import type { User } from '@/types'
 
 type TabId = 'posts' | 'likes'
@@ -30,26 +35,20 @@ export default function ProfilePostsSection({
   const [openCommentsId, setOpenCommentsId] = useState<string | null>(null)
   const [postToDelete, setPostToDelete] = useState<string | null>(null)
 
-  const posts = usePostsStore((state) => state.posts)
-  const loading = usePostsStore((state) => state.loading)
-  const fetchPosts = usePostsStore((state) => state.fetchPosts)
-  const toggleLike = usePostsStore((state) => state.toggleLike)
-  const deletePost = usePostsStore((state) => state.deletePost)
+  const postsQuery = useUserPostsQuery(profileUser.id)
+  const likesQuery = useUserLikesQuery(profileUser.id)
 
-  useEffect(() => {
-    fetchPosts()
-  }, [fetchPosts])
+  const toggleLikeMutation = useToggleLikeMutation()
+  const deletePostMutation = useDeletePostMutation()
 
-  const visiblePosts =
-    tab === 'posts'
-      ? posts.filter((post) => post.authorId === profileUser.id)
-      : posts.filter((post) => post.likedByIds.includes(profileUser.id))
+  const activeQuery = tab === 'posts' ? postsQuery : likesQuery
+  const visiblePosts = activeQuery.data ?? []
+  const isInitialLoading = activeQuery.isLoading
 
-  const likedPostIds = posts
+  const likedPostIds = visiblePosts
     .filter((post) => post.likedByIds.includes(currentUser.id))
     .map((post) => post.id)
 
-  const isInitialLoading = loading && posts.length === 0
   const isOwnProfile = profileUser.id === currentUser.id
 
   return (
@@ -74,7 +73,12 @@ export default function ProfilePostsSection({
           currentUserId={currentUser.id}
           loading={isInitialLoading}
           likedPostIds={likedPostIds}
-          onLike={(postId) => toggleLike(postId, currentUser.id)}
+          onLike={(postId) =>
+            toggleLikeMutation.mutate({
+              postId,
+              userId: currentUser.id,
+            })
+          }
           onToggleComments={(postId) =>
             setOpenCommentsId((current) => (current === postId ? null : postId))
           }
@@ -86,7 +90,6 @@ export default function ProfilePostsSection({
               postId={post.id}
               currentUser={currentUser}
               users={users}
-              onCommentAdded={fetchPosts}
             />
           )}
         />
@@ -96,7 +99,10 @@ export default function ProfilePostsSection({
         open={postToDelete !== null}
         onClose={() => setPostToDelete(null)}
         onConfirm={() => {
-          if (postToDelete) deletePost(postToDelete)
+          if (postToDelete) {
+            deletePostMutation.mutate(postToDelete)
+            setPostToDelete(null)
+          }
         }}
       />
     </div>
