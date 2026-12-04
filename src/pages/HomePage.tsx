@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import AppLayout from '@/components/layout/AppLayout'
 import ProfileSummaryCard from '@/components/shared/ProfileSummaryCard'
 import Skeleton from '@/components/ui/Skeleton'
@@ -10,14 +11,20 @@ import PostList from '@/features/feed/components/PostList'
 import FollowSuggestions from '@/features/follow/components/FollowSuggestions'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useSession } from '@/hooks/useSession'
+import { queryKeys } from '@/queries/queryKeys'
 import { usePostsStore } from '@/store/postsStore'
 import { useUsersStore } from '@/store/usersStore'
 import DeletePostDialog from '@/features/feed/components/DeletePostDialog'
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { isLoggedIn } = useSession()
   const { user, followersCount } = useCurrentUser()
+  const [, refreshAfterSessionRemoval] = useReducer(
+    (revision: number) => revision + 1,
+    0,
+  )
 
   const users = useUsersStore((state) => state.users)
   const fetchUsers = useUsersStore((state) => state.fetchUsers)
@@ -36,6 +43,20 @@ export default function HomePage() {
     fetchPosts()
     fetchUsers()
   }, [fetchPosts, fetchUsers])
+
+  useEffect(
+    () =>
+      queryClient.getQueryCache().subscribe((event) => {
+        if (
+          event.type === 'removed' &&
+          event.query.queryKey.length === queryKeys.session.length &&
+          event.query.queryKey[0] === queryKeys.session[0]
+        ) {
+          refreshAfterSessionRemoval()
+        }
+      }),
+    [queryClient, refreshAfterSessionRemoval],
+  )
 
   const goToLogin = () => navigate('/login')
 
