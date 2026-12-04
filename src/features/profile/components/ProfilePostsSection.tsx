@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { HeartIcon, PostIcon } from '@/components/icons'
 import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 import Tabs from '@/components/ui/Tabs'
 import DeletePostDialog from '@/features/feed/components/DeletePostDialog'
 import PostComments from '@/features/feed/components/PostComments'
@@ -32,6 +33,7 @@ export default function ProfilePostsSection({
 
   const posts = usePostsStore((state) => state.posts)
   const loading = usePostsStore((state) => state.loading)
+  const loadError = usePostsStore((state) => state.error)
   const fetchPosts = usePostsStore((state) => state.fetchPosts)
   const toggleLike = usePostsStore((state) => state.toggleLike)
   const deletePost = usePostsStore((state) => state.deletePost)
@@ -50,6 +52,7 @@ export default function ProfilePostsSection({
     .map((post) => post.id)
 
   const isInitialLoading = loading && posts.length === 0
+  const showError = !loading && posts.length === 0 && loadError !== null
   const isOwnProfile = profileUser.id === currentUser.id
 
   return (
@@ -63,7 +66,14 @@ export default function ProfilePostsSection({
         }}
       />
 
-      {!isInitialLoading && visiblePosts.length === 0 ? (
+      {showError ? (
+        <ErrorState
+          title="Couldn't load posts"
+          message={loadError}
+          onRetry={fetchPosts}
+          isRetrying={loading}
+        />
+      ) : !isInitialLoading && visiblePosts.length === 0 ? (
         <EmptyState
           message={tab === 'posts' ? 'No Posts to Show' : 'No Liked Posts to Show'}
         />
