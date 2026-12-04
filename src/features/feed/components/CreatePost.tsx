@@ -16,8 +16,8 @@ export default function CreatePost({ currentUser }: CreatePostProps) {
     const value = text.trim()
     if (!value) return
 
-    await addPost(currentUser.id, value)
-    setText('')
+    const created = await addPost(currentUser.id, value)
+    if (created) setText('')
   }
 
   return (

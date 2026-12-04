@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import type { Post } from '@/types'
 import postsService from '@/services/postsService'
+import { toast } from '@/store/toastStore'
+import { getErrorMessage } from '@/utils/getErrorMessage'
 
 interface PostsState {
   posts: Post[]
@@ -9,7 +11,8 @@ interface PostsState {
 
   fetchPosts: () => Promise<void>
   toggleLike: (postId: string, userId: string) => Promise<void>
-  addPost: (authorId: string, text: string) => Promise<void>
+  /** true اگر پست ساخته شد؛ تا فرم فقط در موفقیت پاک شود. */
+  addPost: (authorId: string, text: string) => Promise<boolean>
   deletePost: (postId: string) => Promise<void>
 }
 
@@ -40,9 +43,7 @@ export const usePostsStore = create<PostsState>((set) => ({
         posts: state.posts.map((post) => (post.id === postId ? updatedPost : post)),
       }))
     } catch (error) {
-      set({
-        error: error instanceof Error ? error.message : 'Failed to like post',
-      })
+      toast.error(getErrorMessage(error, "Couldn't update your like. Please try again."))
     }
   },
 
@@ -53,8 +54,10 @@ export const usePostsStore = create<PostsState>((set) => ({
       set((state) => ({
         posts: [newPost, ...state.posts],
       }))
-    } catch {
-      set({ error: 'Failed to add post' })
+      return true
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Couldn't publish your post. Please try again."))
+      return false
     }
   },
 
@@ -65,8 +68,8 @@ export const usePostsStore = create<PostsState>((set) => ({
       set((state) => ({
         posts: state.posts.filter((post) => post.id !== postId),
       }))
-    } catch {
-      set({ error: 'Failed to delete post' })
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Couldn't delete the post. Please try again."))
     }
   },
 }))
