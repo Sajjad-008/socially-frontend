@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getProfileByUsername } from '@/services/profileService'
+import { getProfileByUsername } from '@/services/usersService'
 import { queryKeys } from './queryKeys'
 
 export function useProfileQuery(username: string | undefined) {
