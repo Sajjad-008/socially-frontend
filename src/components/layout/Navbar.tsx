@@ -9,10 +9,12 @@ import {
 } from '@/components/icons'
 import Drawer from '@/components/ui/Drawer'
 import IconButton from '@/components/ui/IconButton'
+import { Button } from '@/components/ui/Button'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import { useSession } from '@/hooks/useSession'
 import ProfileSummaryCard from '@/components/shared/ProfileSummaryCard'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { useLogoutMutation } from '@/queries/auth'
 
 interface NavItem {
   to: string
@@ -36,9 +38,13 @@ export default function Navbar() {
   const { isLoggedIn } = useSession()
   const { user, followersCount } = useCurrentUser()
   const [menuOpen, setMenuOpen] = useState(false)
+  const logoutMutation = useLogoutMutation()
 
   const items = NAV_ITEMS.filter((item) => !item.requiresAuth || isLoggedIn)
   const closeMenu = () => setMenuOpen(false)
+  const handleLogout = () => {
+    logoutMutation.mutate(undefined, { onSuccess: closeMenu })
+  }
 
   return (
     <header className="sticky top-0 z-40 h-[65px] border-b border-border bg-header backdrop-blur">
@@ -60,6 +66,17 @@ export default function Navbar() {
             <Link to="/login" className={signInClass}>
               Sign In
             </Link>
+          )}
+          {isLoggedIn && (
+            <Button
+              variant="pure"
+              size="s"
+              className={navLinkClass}
+              onClick={handleLogout}
+              disabled={logoutMutation.isPending}
+            >
+              {logoutMutation.isPending ? 'Signing out...' : 'Sign Out'}
+            </Button>
           )}
         </nav>
 
@@ -87,6 +104,16 @@ export default function Navbar() {
             <Link to="/login" onClick={closeMenu} className={`${signInClass} mt-2`}>
               Sign In
             </Link>
+          )}
+          {isLoggedIn && (
+            <Button
+              variant="pure"
+              className={`${navLinkClass} mt-2`}
+              onClick={handleLogout}
+              disabled={logoutMutation.isPending}
+            >
+              {logoutMutation.isPending ? 'Signing out...' : 'Sign Out'}
+            </Button>
           )}
         </nav>
         {isLoggedIn && user && (
