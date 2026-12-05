@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import postsService from '@/services/postsService'
+import { toast } from '@/store/toastStore'
+import { getErrorMessage } from '@/utils/getErrorMessage'
 import type { Comment, User } from '@/types'
 import CommentSection, { type CommentWithAuthor } from './CommentSection'
 
@@ -30,6 +32,9 @@ export default function PostComments({
       .then((data) => {
         if (!cancelled) setComments(data)
       })
+      .catch((error) => {
+        if (!cancelled) toast.error(getErrorMessage(error, "Couldn't load comments."))
+      })
       .finally(() => {
         if (!cancelled) setLoading(false)
       })
@@ -43,10 +48,14 @@ export default function PostComments({
     const value = text.trim()
     if (!value) return
 
-    const created = await postsService.addComment(postId, currentUser.id, value)
-    setComments((prev) => [...prev, created])
-    setText('')
-    onCommentAdded?.()
+    try {
+      const created = await postsService.addComment(postId, currentUser.id, value)
+      setComments((prev) => [...prev, created])
+      setText('')
+      onCommentAdded?.()
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Couldn't post your comment. Please try again."))
+    }
   }
 
   const items: CommentWithAuthor[] = comments.flatMap((comment) => {
