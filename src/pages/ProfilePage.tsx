@@ -1,19 +1,33 @@
+import { useState } from 'react'
 import AppLayout from '@/components/layout/AppLayout'
 import ProfileSummaryCard from '@/components/shared/ProfileSummaryCard'
 import ProfileSummaryCardSkeleton from '@/components/shared/ProfileSummaryCardSkeleton'
 import ErrorState from '@/components/ui/ErrorState'
 import Skeleton from '@/components/ui/Skeleton'
 import FollowSuggestions from '@/features/follow/components/FollowSuggestions'
+import EditProfileDialog from '@/features/profile/components/EditProfileDialog'
 import ProfileHeader from '@/features/profile/components/ProfileHeader'
 import ProfileHeaderSkeleton from '@/features/profile/components/ProfileHeaderSkeleton'
 import ProfilePostsSection from '@/features/profile/components/ProfilePostsSection'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useUserPostsQuery } from '@/queries/posts'
+import { useUpdateProfileMutation } from '@/queries/profileMutations'
 
 export default function ProfilePage() {
-  const { user, followersCount, isLoading, isError, error, isRefetching, refetch } =
-    useCurrentUser()
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
+
+  const {
+    user,
+    followersCount,
+    isLoading,
+    isError,
+    error,
+    isRefetching,
+    refetch,
+  } = useCurrentUser()
+
   const postsQuery = useUserPostsQuery(user?.id)
+  const updateProfileMutation = useUpdateProfileMutation()
 
   if (isLoading) {
     return (
@@ -53,11 +67,25 @@ export default function ProfilePage() {
           postsCount={postsQuery.data?.length ?? user.postsCount ?? 0}
           isOwnProfile
           isFollowing={false}
-          onEditProfile={() => {}}
+          onEditProfile={() => setIsEditDialogOpen(true)}
         />
 
         <ProfilePostsSection profileUser={user} currentUser={user} />
       </div>
+
+      <EditProfileDialog
+        open={isEditDialogOpen}
+        onClose={() => setIsEditDialogOpen(false)}
+        user={user}
+        onSave={(data) =>
+          updateProfileMutation.mutateAsync({
+            userId: user.id,
+            username: user.username,
+            data,
+          })
+        }
+        isSaving={updateProfileMutation.isPending}
+      />
     </AppLayout>
   )
 }
