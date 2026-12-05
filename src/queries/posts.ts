@@ -202,5 +202,8 @@ export function useAddCommentMutation() {
         restorePostCaches(queryClient, context.previous)
       }
     },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.posts })
+    },
   })
 }

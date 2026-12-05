@@ -6,7 +6,7 @@ import PostCard from './PostCard'
 
 interface PostListProps {
   posts: Post[]
-  users: User[]
+  users?: User[]
   currentUserId: string
   loading?: boolean
   likedPostIds: string[]
@@ -19,7 +19,7 @@ interface PostListProps {
 
 function PostList({
   posts,
-  users,
+  users = [],
   currentUserId,
   loading = false,
   likedPostIds,

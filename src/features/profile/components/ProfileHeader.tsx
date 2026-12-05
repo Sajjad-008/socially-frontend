@@ -48,7 +48,7 @@ export default function ProfileHeader({
       <ProfileStats
         className="w-full border-y border-border py-4"
         items={[
-          { label: 'Following', value: user.followingIds.length },
+          { label: 'Following', value: user.followingCount ?? user.followingIds.length },
           { label: 'Followers', value: followersCount },
           { label: 'Posts', value: postsCount },
         ]}

@@ -1,73 +1,37 @@
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import type { Comment, Post, User } from '@/types'
-import { queryKeys } from '@/queries/queryKeys'
 import { useAddCommentMutation } from '@/queries/posts'
+import type { Post, User } from '@/types'
 import CommentSection, { type CommentWithAuthor } from './CommentSection'
 
 interface PostCommentsProps {
-  postId: string
+  post: Post
   currentUser: User
-  users: User[]
-  onCommentAdded?: () => void
   className?: string
 }
 
 export default function PostComments({
-  postId,
+  post,
   currentUser,
-  users,
   className,
 }: PostCommentsProps) {
-  const queryClient = useQueryClient()
-  const addCommentMutation = useAddCommentMutation()
-
-  const [comments, setComments] = useState<Comment[]>(() => {
-    const queries = queryClient.getQueriesData<Post[]>({
-      queryKey: queryKeys.posts,
-    })
-
-    const post = queries
-      .flatMap(([, posts]) => posts ?? [])
-      .find((item) => item.id === postId)
-
-    return post?.comments ?? []
-  })
-
+  const addComment = useAddCommentMutation()
   const [text, setText] = useState('')
 
   async function handleSubmit() {
     const value = text.trim()
-    if (!value || addCommentMutation.isPending) return
+    if (!value || addComment.isPending) return
 
     try {
-      await addCommentMutation.mutateAsync({
-        postId,
-        text: value,
-        currentUser,
-      })
-
-      const newComment: Comment = {
-        id: `temp-${Date.now()}`,
-        postId,
-        authorId: currentUser.id,
-        author: currentUser,
-        text: value,
-        createdAt: new Date().toISOString(),
-      }
-
-      setComments((prev) => [...prev, newComment])
+      await addComment.mutateAsync({ postId: post.id, text: value, currentUser })
       setText('')
     } catch {
-      // The mutation error is handled by React Query.
+      // خطا با toast (MutationCache) نشان داده می‌شود و متن فرم می‌ماند
     }
   }
 
-  const items: CommentWithAuthor[] = comments.flatMap((comment) => {
-    const author = comment.author ?? users.find((user) => user.id === comment.authorId)
-
-    return author ? [{ comment, author }] : []
-  })
+  const items: CommentWithAuthor[] = (post.comments ?? []).flatMap((comment) =>
+    comment.author ? [{ comment, author: comment.author }] : [],
+  )
 
   return (
     <CommentSection
@@ -77,7 +41,6 @@ export default function PostComments({
       value={text}
       onChange={setText}
       onSubmit={handleSubmit}
-      isLoading={addCommentMutation.isPending}
     />
   )
 }

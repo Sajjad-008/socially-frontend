@@ -18,6 +18,7 @@ export function mapUser(user: ApiUser): User {
     name: user.name,
     username: usernameFromEmail(user.email),
     email: user.email,
+    avatarUrl: user.image ?? undefined,
     bio: user.bio ?? undefined,
     location: user.location ?? undefined,
     website: user.website ?? undefined,
@@ -45,6 +46,7 @@ function mapAuthor(author: ApiPostAuthor, id: string): User {
     name: author.name,
     username: usernameFromEmail(author.email),
     email: author.email,
+    avatarUrl: author.image ?? undefined,
     joinedAt: '',
     followingIds: [],
   }

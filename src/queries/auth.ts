@@ -9,6 +9,7 @@ export function useLoginMutation() {
   return useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) =>
       authService.login(email, password),
+    meta: { skipErrorToast: true },
     onSuccess: (user) => {
       queryClient.setQueryData<User | null>(queryKeys.session, user)
     },
@@ -20,6 +21,7 @@ export function useRegisterMutation() {
 
   return useMutation({
     mutationFn: (credentials: RegisterCredentials) => authService.register(credentials),
+    meta: { skipErrorToast: true },
     onSuccess: (user) => {
       queryClient.setQueryData<User | null>(queryKeys.session, user)
     },
