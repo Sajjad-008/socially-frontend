@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import ComposeBox from '@/components/shared/ComposeBox'
 import Card from '@/components/ui/Card'
-import { usePostsStore } from '@/store/postsStore'
+import { useCreatePostMutation } from '@/queries/posts'
 import type { User } from '@/types'
 
 interface CreatePostProps {
@@ -10,14 +10,21 @@ interface CreatePostProps {
 
 export default function CreatePost({ currentUser }: CreatePostProps) {
   const [text, setText] = useState('')
-  const addPost = usePostsStore((state) => state.addPost)
+  const createPostMutation = useCreatePostMutation()
 
   async function handleSubmit() {
     const value = text.trim()
-    if (!value) return
+    if (!value || createPostMutation.isPending) return
 
-    await addPost(currentUser.id, value)
-    setText('')
+    try {
+      await createPostMutation.mutateAsync({
+        text: value,
+        currentUser,
+      })
+      setText('')
+    } catch {
+      // Error is handled by the mutation.
+    }
   }
 
   return (

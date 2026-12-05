@@ -6,8 +6,8 @@ import Skeleton from '@/components/ui/Skeleton'
 import NotificationList from '@/features/notifications/components/NotificationList'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useSession } from '@/hooks/useSession'
+import { usePostsQuery } from '@/queries/posts'
 import { useNotificationsStore } from '@/store/notificationStore'
-import { usePostsStore } from '@/store/postsStore'
 import { useUsersStore } from '@/store/usersStore'
 
 export default function NotificationPage() {
@@ -19,9 +19,7 @@ export default function NotificationPage() {
   const users = useUsersStore((state) => state.users)
   const fetchUsers = useUsersStore((state) => state.fetchUsers)
 
-  const posts = usePostsStore((state) => state.posts)
-  const postsLoading = usePostsStore((state) => state.loading)
-  const fetchPosts = usePostsStore((state) => state.fetchPosts)
+  const { data: posts = [], isLoading: postsLoading } = usePostsQuery()
 
   const notifications = useNotificationsStore((state) => state.notifications)
   const unreadCount = useNotificationsStore((state) => state.unreadCount)
@@ -35,9 +33,8 @@ export default function NotificationPage() {
   }, [isLoggedIn, navigate])
 
   useEffect(() => {
-    fetchPosts()
     fetchUsers()
-  }, [fetchPosts, fetchUsers])
+  }, [fetchUsers])
 
   useEffect(() => {
     if (userId) loadNotifications(userId)
