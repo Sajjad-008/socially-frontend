@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import AppLayout from '@/components/layout/AppLayout'
 import CurrentUserCard from '@/components/shared/CurrentUserCard'
@@ -13,10 +12,11 @@ import ProfileHeaderSkeleton from '@/features/profile/components/ProfileHeaderSk
 import ProfilePostsSection from '@/features/profile/components/ProfilePostsSection'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useProfileQuery } from '@/queries/profile'
-import { useUsersStore } from '@/store/usersStore'
+import { useToggleFollowMutation } from '@/queries/users'
 
 export default function UserProfilePage() {
   const { username } = useParams()
+
   const {
     user: currentUser,
     isLoading: meLoading,
@@ -25,13 +25,9 @@ export default function UserProfilePage() {
     isRefetching: meRefetching,
     refetch: refetchMe,
   } = useCurrentUser()
-  const profile = useProfileQuery(username)
-  const fetchUsers = useUsersStore((state) => state.fetchUsers)
-  const toggleFollow = useUsersStore((state) => state.toggleFollow)
 
-  useEffect(() => {
-    fetchUsers()
-  }, [fetchUsers])
+  const profile = useProfileQuery(username)
+  const followMutation = useToggleFollowMutation()
 
   if (currentUser && username === currentUser.username) {
     return <Navigate to="/profile" replace />
@@ -64,10 +60,14 @@ export default function UserProfilePage() {
   }
 
   const profileUser = profile.data
-  const notFound = profile.error instanceof ApiError && profile.error.status === 404
+  const notFound =
+    profile.error instanceof ApiError && profile.error.status === 404
 
   let content
+
   if (profileUser) {
+    const isFollowing = currentUser.followingIds.includes(profileUser.id)
+
     content = (
       <div className="flex flex-col gap-4">
         <ProfileHeader
@@ -75,10 +75,17 @@ export default function UserProfilePage() {
           followersCount={profileUser.followersCount ?? 0}
           postsCount={profileUser.postsCount ?? 0}
           isOwnProfile={false}
-          isFollowing={currentUser.followingIds.includes(profileUser.id)}
-          onFollowToggle={() => toggleFollow(currentUser.id, profileUser.id)}
+          isFollowing={isFollowing}
+          onFollowToggle={() => {
+            if (!followMutation.isPending) {
+              followMutation.mutate(profileUser.id)
+            }
+          }}
         />
-        <ProfilePostsSection profileUser={profileUser} currentUser={currentUser} />
+        <ProfilePostsSection
+          profileUser={profileUser}
+          currentUser={currentUser}
+        />
       </div>
     )
   } else if (notFound) {
