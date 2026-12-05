@@ -81,7 +81,10 @@ function PostCard({
           count={post.likedByIds.length}
           selected={liked}
           onClick={onLike}
+          disabled={isOwn}
+          title={isOwn ? "You can't like your own post" : undefined}
         />
+
         <SocialAction
           kind="comment"
           count={post.commentsCount}

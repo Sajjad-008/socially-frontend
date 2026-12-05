@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
-import postsService from '@/services/postsService'
-import type { Comment, User } from '@/types'
+import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import type { Comment, Post, User } from '@/types'
+import { queryKeys } from '@/queries/queryKeys'
+import { useAddCommentMutation } from '@/queries/posts'
 import CommentSection, { type CommentWithAuthor } from './CommentSection'
 
 interface PostCommentsProps {
@@ -15,42 +17,55 @@ export default function PostComments({
   postId,
   currentUser,
   users,
-  onCommentAdded,
   className,
 }: PostCommentsProps) {
-  const [comments, setComments] = useState<Comment[]>([])
-  const [loading, setLoading] = useState(true)
+  const queryClient = useQueryClient()
+  const addCommentMutation = useAddCommentMutation()
+
+  const [comments, setComments] = useState<Comment[]>(() => {
+    const queries = queryClient.getQueriesData<Post[]>({
+      queryKey: queryKeys.posts,
+    })
+
+    const post = queries
+      .flatMap(([, posts]) => posts ?? [])
+      .find((item) => item.id === postId)
+
+    return post?.comments ?? []
+  })
+
   const [text, setText] = useState('')
-
-  useEffect(() => {
-    let cancelled = false
-
-    postsService
-      .getComments(postId)
-      .then((data) => {
-        if (!cancelled) setComments(data)
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [postId])
 
   async function handleSubmit() {
     const value = text.trim()
-    if (!value) return
+    if (!value || addCommentMutation.isPending) return
 
-    const created = await postsService.addComment(postId, currentUser.id, value)
-    setComments((prev) => [...prev, created])
-    setText('')
-    onCommentAdded?.()
+    try {
+      await addCommentMutation.mutateAsync({
+        postId,
+        text: value,
+        currentUser,
+      })
+
+      const newComment: Comment = {
+        id: `temp-${Date.now()}`,
+        postId,
+        authorId: currentUser.id,
+        author: currentUser,
+        text: value,
+        createdAt: new Date().toISOString(),
+      }
+
+      setComments((prev) => [...prev, newComment])
+      setText('')
+    } catch {
+      // The mutation error is handled by React Query.
+    }
   }
 
   const items: CommentWithAuthor[] = comments.flatMap((comment) => {
-    const author = users.find((u) => u.id === comment.authorId)
+    const author = comment.author ?? users.find((user) => user.id === comment.authorId)
+
     return author ? [{ comment, author }] : []
   })
 
@@ -62,7 +77,7 @@ export default function PostComments({
       value={text}
       onChange={setText}
       onSubmit={handleSubmit}
-      isLoading={loading}
+      isLoading={addCommentMutation.isPending}
     />
   )
 }

@@ -1,6 +1,5 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQueryClient } from '@tanstack/react-query'
 import AppLayout from '@/components/layout/AppLayout'
 import ProfileSummaryCard from '@/components/shared/ProfileSummaryCard'
 import Skeleton from '@/components/ui/Skeleton'
@@ -8,65 +7,52 @@ import WelcomeCard from '@/features/auth/components/WelcomeCard'
 import CreatePost from '@/features/feed/components/CreatePost'
 import PostComments from '@/features/feed/components/PostComments'
 import PostList from '@/features/feed/components/PostList'
+import DeletePostDialog from '@/features/feed/components/DeletePostDialog'
 import FollowSuggestions from '@/features/follow/components/FollowSuggestions'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useSession } from '@/hooks/useSession'
-import { queryKeys } from '@/queries/queryKeys'
-import { usePostsStore } from '@/store/postsStore'
 import { useUsersStore } from '@/store/usersStore'
-import DeletePostDialog from '@/features/feed/components/DeletePostDialog'
+import {
+  usePostsQuery,
+  useToggleLikeMutation,
+  useDeletePostMutation,
+} from '@/queries/posts'
 
 export default function HomePage() {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const { isLoggedIn } = useSession()
   const { user, followersCount } = useCurrentUser()
-  const [, refreshAfterSessionRemoval] = useReducer(
-    (revision: number) => revision + 1,
-    0,
-  )
 
   const users = useUsersStore((state) => state.users)
   const fetchUsers = useUsersStore((state) => state.fetchUsers)
 
-  const posts = usePostsStore((state) => state.posts)
-  const postsLoading = usePostsStore((state) => state.loading)
-  const fetchPosts = usePostsStore((state) => state.fetchPosts)
-  const toggleLike = usePostsStore((state) => state.toggleLike)
-  const deletePost = usePostsStore((state) => state.deletePost)
+  const { data: posts = [], isLoading: postsLoading } = usePostsQuery()
+  const toggleLikeMutation = useToggleLikeMutation()
+  const deletePostMutation = useDeletePostMutation()
 
   const [openCommentsId, setOpenCommentsId] = useState<string | null>(null)
-
   const [postToDelete, setPostToDelete] = useState<string | null>(null)
 
   useEffect(() => {
-    fetchPosts()
     fetchUsers()
-  }, [fetchPosts, fetchUsers])
-
-  useEffect(
-    () =>
-      queryClient.getQueryCache().subscribe((event) => {
-        if (
-          event.type === 'removed' &&
-          event.query.queryKey.length === queryKeys.session.length &&
-          event.query.queryKey[0] === queryKeys.session[0]
-        ) {
-          refreshAfterSessionRemoval()
-        }
-      }),
-    [queryClient, refreshAfterSessionRemoval],
-  )
+  }, [fetchUsers])
 
   const goToLogin = () => navigate('/login')
 
   const handleLike = (postId: string) => {
     if (!isLoggedIn) return goToLogin()
-    if (user) toggleLike(postId, user.id)
+
+    if (user) {
+      toggleLikeMutation.mutate({
+        postId,
+        userId: user.id,
+      })
+    }
   }
 
   const handleToggleComments = (postId: string) => {
     if (!isLoggedIn) return goToLogin()
+
     setOpenCommentsId((current) => (current === postId ? null : postId))
   }
 
@@ -75,6 +61,7 @@ export default function HomePage() {
     : []
 
   let left
+
   if (!isLoggedIn) {
     left = <WelcomeCard />
   } else if (user) {
@@ -85,7 +72,7 @@ export default function HomePage() {
 
   const right = isLoggedIn && user ? <FollowSuggestions currentUser={user} /> : undefined
 
-  const feedLoading = (postsLoading && posts.length === 0) || users.length === 0
+  const feedLoading = postsLoading || users.length === 0
 
   return (
     <AppLayout left={left} right={right}>
@@ -109,16 +96,19 @@ export default function HomePage() {
                 postId={post.id}
                 currentUser={user}
                 users={users}
-                onCommentAdded={fetchPosts}
               />
             ) : null
           }
         />
+
         <DeletePostDialog
           open={postToDelete !== null}
           onClose={() => setPostToDelete(null)}
           onConfirm={() => {
-            if (postToDelete) deletePost(postToDelete)
+            if (postToDelete) {
+              deletePostMutation.mutate(postToDelete)
+              setPostToDelete(null)
+            }
           }}
         />
       </div>
