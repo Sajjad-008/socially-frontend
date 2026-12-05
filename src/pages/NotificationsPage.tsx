@@ -6,14 +6,19 @@ import ErrorState from '@/components/ui/ErrorState'
 import NotificationList from '@/features/notifications/components/NotificationList'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useSession } from '@/hooks/useSession'
+import { usePostsQuery } from '@/queries/posts'
 import { useNotificationsStore } from '@/store/notificationStore'
-import { usePostsStore } from '@/store/postsStore'
 import { useUsersStore } from '@/store/usersStore'
+import { getErrorMessage } from '@/utils/getErrorMessage'
 
 export default function NotificationPage() {
   const navigate = useNavigate()
-  const { isLoggedIn, isError: sessionError, error: sessionErr, refetch: refetchSession } =
-    useSession()
+  const {
+    isLoggedIn,
+    isError: sessionError,
+    error: sessionErr,
+    refetch: refetchSession,
+  } = useSession()
   const { user } = useCurrentUser()
   const userId = user?.id
 
@@ -21,10 +26,10 @@ export default function NotificationPage() {
   const usersError = useUsersStore((state) => state.error)
   const fetchUsers = useUsersStore((state) => state.fetchUsers)
 
-  const posts = usePostsStore((state) => state.posts)
-  const postsLoading = usePostsStore((state) => state.loading)
-  const postsError = usePostsStore((state) => state.error)
-  const fetchPosts = usePostsStore((state) => state.fetchPosts)
+  const postsQuery = usePostsQuery()
+  const posts = postsQuery.data ?? []
+  const postsLoading = postsQuery.isPending
+  const postsError = postsQuery.isError ? getErrorMessage(postsQuery.error) : null
 
   const notifications = useNotificationsStore((state) => state.notifications)
   const unreadCount = useNotificationsStore((state) => state.unreadCount)
@@ -40,9 +45,8 @@ export default function NotificationPage() {
   }, [isLoggedIn, sessionError, navigate])
 
   useEffect(() => {
-    fetchPosts()
     fetchUsers()
-  }, [fetchPosts, fetchUsers])
+  }, [fetchUsers])
 
   useEffect(() => {
     if (userId) loadNotifications(userId)
@@ -51,7 +55,7 @@ export default function NotificationPage() {
   if (sessionError) {
     return (
       <AppLayout wide>
-        <ErrorState error={sessionErr} onRetry={() => refetchSession()} />
+        <ErrorState error={sessionErr} onRetry={() => void refetchSession()} />
       </AppLayout>
     )
   }
@@ -65,12 +69,12 @@ export default function NotificationPage() {
 
   const retry = () => {
     if (notificationsError && notifications.length > 0) {
-      retryNotifications()
+      void retryNotifications()
       return
     }
-    if (userId) loadNotifications(userId)
-    fetchPosts()
-    fetchUsers()
+    if (userId) void loadNotifications(userId)
+    void postsQuery.refetch()
+    void fetchUsers()
   }
 
   const loading =
@@ -81,7 +85,7 @@ export default function NotificationPage() {
       (postsLoading && posts.length === 0))
 
   return (
-    <AppLayout left={<CurrentUserCard />} wide={true}>
+    <AppLayout left={<CurrentUserCard />} wide>
       <NotificationList
         notifications={notifications}
         users={users}

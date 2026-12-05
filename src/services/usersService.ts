@@ -1,16 +1,6 @@
 import { request } from '@/api/client'
-import {
-  mapUser,
-  mapProfile,
-  mapRecommendedUser,
-  mapPost,
-} from '@/api/mappers'
-import type {
-  ApiUser,
-  ApiProfile,
-  ApiRecommendedUser,
-  ApiPost,
-} from '@/types/api'
+import { mapUser, mapProfile, mapRecommendedUser, mapPost } from '@/api/mappers'
+import type { ApiUser, ApiProfile, ApiRecommendedUser, ApiPost } from '@/types/api'
 import type { Post } from '@/types'
 import type { User } from '@/types'
 import { users as mockUsers } from '@/mocks/users'
@@ -95,7 +85,6 @@ export async function getRecommendedUsers(): Promise<User[]> {
 
   return data.map(mapRecommendedUser)
 }
-
 
 export const usersService = {
   async getUsers(): Promise<User[]> {

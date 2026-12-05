@@ -6,7 +6,7 @@ import PostCard from './PostCard'
 
 interface PostListProps {
   posts: Post[]
-  users: User[]
+  users?: User[]
   currentUserId: string
   loading?: boolean
   likedPostIds: string[]
@@ -19,7 +19,7 @@ interface PostListProps {
 
 function PostList({
   posts,
-  users,
+  users = [],
   currentUserId,
   loading = false,
   likedPostIds,
@@ -53,7 +53,8 @@ function PostList({
   return (
     <div className="flex flex-col gap-4">
       {posts.map((post) => {
-        const author = users.find((user) => user.id === post.authorId)
+        const author = post.author ?? users.find((user) => user.id === post.authorId)
+
         if (!author) return null
 
         const isOpen = openCommentsId === post.id

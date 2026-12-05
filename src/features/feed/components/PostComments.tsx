@@ -1,67 +1,37 @@
-import { useEffect, useState } from 'react'
-import postsService from '@/services/postsService'
-import { toast } from '@/store/toastStore'
-import { getErrorMessage } from '@/utils/getErrorMessage'
-import type { Comment, User } from '@/types'
+import { useState } from 'react'
+import { useAddCommentMutation } from '@/queries/posts'
+import type { Post, User } from '@/types'
 import CommentSection, { type CommentWithAuthor } from './CommentSection'
 
 interface PostCommentsProps {
-  postId: string
+  post: Post
   currentUser: User
-  users: User[]
-  onCommentAdded?: () => void
   className?: string
 }
 
 export default function PostComments({
-  postId,
+  post,
   currentUser,
-  users,
-  onCommentAdded,
   className,
 }: PostCommentsProps) {
-  const [comments, setComments] = useState<Comment[]>([])
-  const [loading, setLoading] = useState(true)
+  const addComment = useAddCommentMutation()
   const [text, setText] = useState('')
-
-  useEffect(() => {
-    let cancelled = false
-
-    postsService
-      .getComments(postId)
-      .then((data) => {
-        if (!cancelled) setComments(data)
-      })
-      .catch((error) => {
-        if (!cancelled) toast.error(getErrorMessage(error, "Couldn't load comments."))
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [postId])
 
   async function handleSubmit() {
     const value = text.trim()
-    if (!value) return
+    if (!value || addComment.isPending) return
 
     try {
-      const created = await postsService.addComment(postId, currentUser.id, value)
-      setComments((prev) => [...prev, created])
+      await addComment.mutateAsync({ postId: post.id, text: value, currentUser })
       setText('')
-      onCommentAdded?.()
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Couldn't post your comment. Please try again."))
+    } catch {
+      // خطا با toast (MutationCache) نشان داده می‌شود و متن فرم می‌ماند
     }
   }
 
-  const items: CommentWithAuthor[] = comments.flatMap((comment) => {
-    const author = users.find((u) => u.id === comment.authorId)
-    return author ? [{ comment, author }] : []
-  })
+  const items: CommentWithAuthor[] = (post.comments ?? []).flatMap((comment) =>
+    comment.author ? [{ comment, author: comment.author }] : [],
+  )
 
   return (
     <CommentSection
@@ -71,7 +41,6 @@ export default function PostComments({
       value={text}
       onChange={setText}
       onSubmit={handleSubmit}
-      isLoading={loading}
     />
   )
 }

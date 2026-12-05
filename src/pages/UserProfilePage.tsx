@@ -26,7 +26,6 @@ export default function UserProfilePage() {
     refetch: refetchMe,
   } = useCurrentUser()
   const profile = useProfileQuery(username)
-  const users = useUsersStore((state) => state.users)
   const fetchUsers = useUsersStore((state) => state.fetchUsers)
   const toggleFollow = useUsersStore((state) => state.toggleFollow)
 
@@ -79,11 +78,7 @@ export default function UserProfilePage() {
           isFollowing={currentUser.followingIds.includes(profileUser.id)}
           onFollowToggle={() => toggleFollow(currentUser.id, profileUser.id)}
         />
-        <ProfilePostsSection
-          profileUser={profileUser}
-          currentUser={currentUser}
-          users={users}
-        />
+        <ProfilePostsSection profileUser={profileUser} currentUser={currentUser} />
       </div>
     )
   } else if (notFound) {

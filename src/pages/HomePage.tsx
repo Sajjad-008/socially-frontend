@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppLayout from '@/components/layout/AppLayout'
 import CurrentUserCard from '@/components/shared/CurrentUserCard'
@@ -12,8 +12,11 @@ import PostList from '@/features/feed/components/PostList'
 import FollowSuggestions from '@/features/follow/components/FollowSuggestions'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useSession } from '@/hooks/useSession'
-import { usePostsStore } from '@/store/postsStore'
-import { useUsersStore } from '@/store/usersStore'
+import {
+  useDeletePostMutation,
+  usePostsQuery,
+  useToggleLikeMutation,
+} from '@/queries/posts'
 
 export default function HomePage() {
   const navigate = useNavigate()
@@ -27,26 +30,12 @@ export default function HomePage() {
   } = useSession()
   const { user } = useCurrentUser()
 
-  const users = useUsersStore((state) => state.users)
-  const usersLoading = useUsersStore((state) => state.loading)
-  const usersError = useUsersStore((state) => state.error)
-  const fetchUsers = useUsersStore((state) => state.fetchUsers)
-
-  const posts = usePostsStore((state) => state.posts)
-  const postsLoading = usePostsStore((state) => state.loading)
-  const postsError = usePostsStore((state) => state.error)
-  const fetchPosts = usePostsStore((state) => state.fetchPosts)
-  const toggleLike = usePostsStore((state) => state.toggleLike)
-  const deletePost = usePostsStore((state) => state.deletePost)
+  const postsQuery = usePostsQuery()
+  const toggleLikeMutation = useToggleLikeMutation()
+  const deletePostMutation = useDeletePostMutation()
 
   const [openCommentsId, setOpenCommentsId] = useState<string | null>(null)
-
   const [postToDelete, setPostToDelete] = useState<string | null>(null)
-
-  useEffect(() => {
-    fetchPosts()
-    fetchUsers()
-  }, [fetchPosts, fetchUsers])
 
   if (sessionError) {
     return (
@@ -54,18 +43,19 @@ export default function HomePage() {
         <ErrorState
           title="Couldn't reach the server"
           error={sessionErr}
-          onRetry={() => refetchSession()}
+          onRetry={() => void refetchSession()}
           isRetrying={sessionRefetching}
         />
       </AppLayout>
     )
   }
 
+  const posts = postsQuery.data ?? []
   const goToLogin = () => navigate('/login')
 
   const handleLike = (postId: string) => {
     if (!isLoggedIn) return goToLogin()
-    if (user) toggleLike(postId, user.id)
+    if (user) toggleLikeMutation.mutate({ postId, userId: user.id })
   }
 
   const handleToggleComments = (postId: string) => {
@@ -88,37 +78,24 @@ export default function HomePage() {
 
   const right = isLoggedIn ? <FollowSuggestions /> : undefined
 
-  // خطای بارگذاری فید (نه خطای mutationها؛ آن‌ها toast می‌شوند)
-  const feedError =
-    (posts.length === 0 && !postsLoading ? postsError : null) ??
-    (users.length === 0 && !usersLoading ? usersError : null)
-  const feedLoading =
-    !feedError && ((postsLoading && posts.length === 0) || users.length === 0)
-
-  const retryFeed = () => {
-    fetchPosts()
-    fetchUsers()
-  }
-
   return (
     <AppLayout left={left} right={right}>
       <div className="flex flex-col gap-4">
         {isLoggedIn && user && <CreatePost currentUser={user} />}
 
-        {feedError ? (
+        {postsQuery.isError && postsQuery.data === undefined ? (
           <ErrorState
             className="rounded-xl border border-border"
             title="Couldn't load the feed"
-            message={feedError}
-            onRetry={retryFeed}
-            isRetrying={postsLoading || usersLoading}
+            error={postsQuery.error}
+            onRetry={() => void postsQuery.refetch()}
+            isRetrying={postsQuery.isRefetching}
           />
         ) : (
           <PostList
             posts={posts}
-            users={users}
             currentUserId={user?.id ?? ''}
-            loading={feedLoading}
+            loading={postsQuery.isPending}
             likedPostIds={likedPostIds}
             onLike={handleLike}
             onToggleComments={handleToggleComments}
@@ -126,22 +103,17 @@ export default function HomePage() {
             openCommentsId={openCommentsId}
             renderComments={(post) =>
               user ? (
-                <PostComments
-                  className="mt-4"
-                  postId={post.id}
-                  currentUser={user}
-                  users={users}
-                  onCommentAdded={fetchPosts}
-                />
+                <PostComments className="mt-4" post={post} currentUser={user} />
               ) : null
             }
           />
         )}
+
         <DeletePostDialog
           open={postToDelete !== null}
           onClose={() => setPostToDelete(null)}
           onConfirm={() => {
-            if (postToDelete) deletePost(postToDelete)
+            if (postToDelete) deletePostMutation.mutate(postToDelete)
           }}
         />
       </div>

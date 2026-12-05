@@ -1,25 +1,19 @@
-import { useEffect } from 'react'
 import AppLayout from '@/components/layout/AppLayout'
 import ProfileSummaryCard from '@/components/shared/ProfileSummaryCard'
 import ProfileSummaryCardSkeleton from '@/components/shared/ProfileSummaryCardSkeleton'
-import Skeleton from '@/components/ui/Skeleton'
 import ErrorState from '@/components/ui/ErrorState'
+import Skeleton from '@/components/ui/Skeleton'
 import FollowSuggestions from '@/features/follow/components/FollowSuggestions'
 import ProfileHeader from '@/features/profile/components/ProfileHeader'
 import ProfileHeaderSkeleton from '@/features/profile/components/ProfileHeaderSkeleton'
 import ProfilePostsSection from '@/features/profile/components/ProfilePostsSection'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
-import { useUsersStore } from '@/store/usersStore'
+import { useUserPostsQuery } from '@/queries/posts'
 
 export default function ProfilePage() {
   const { user, followersCount, isLoading, isError, error, isRefetching, refetch } =
     useCurrentUser()
-  const users = useUsersStore((state) => state.users)
-  const fetchUsers = useUsersStore((state) => state.fetchUsers)
-
-  useEffect(() => {
-    fetchUsers()
-  }, [fetchUsers])
+  const postsQuery = useUserPostsQuery(user?.id)
 
   if (isLoading) {
     return (
@@ -56,17 +50,13 @@ export default function ProfilePage() {
         <ProfileHeader
           user={user}
           followersCount={followersCount}
-          postsCount={user.postsCount ?? 0}
+          postsCount={postsQuery.data?.length ?? user.postsCount ?? 0}
           isOwnProfile
           isFollowing={false}
           onEditProfile={() => {}}
         />
 
-        <ProfilePostsSection
-          profileUser={user}
-          currentUser={user}
-          users={users}
-        />
+        <ProfilePostsSection profileUser={user} currentUser={user} />
       </div>
     </AppLayout>
   )
