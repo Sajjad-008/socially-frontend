@@ -60,13 +60,12 @@ export default function UserProfilePage() {
   }
 
   const profileUser = profile.data
-  const notFound =
-    profile.error instanceof ApiError && profile.error.status === 404
+  const notFound = profile.error instanceof ApiError && profile.error.status === 404
 
   let content
 
   if (profileUser) {
-    const isFollowing = currentUser.followingIds.includes(profileUser.id)
+    const isFollowing = profileUser.followedByIds?.includes(currentUser.id) ?? false
 
     content = (
       <div className="flex flex-col gap-4">
@@ -82,10 +81,7 @@ export default function UserProfilePage() {
             }
           }}
         />
-        <ProfilePostsSection
-          profileUser={profileUser}
-          currentUser={currentUser}
-        />
+        <ProfilePostsSection profileUser={profileUser} currentUser={currentUser} />
       </div>
     )
   } else if (notFound) {

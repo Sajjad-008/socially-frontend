@@ -14,13 +14,17 @@ export function usernameFromEmail(email: string): string {
   return email.split('@')[0] ?? email
 }
 
+function toImageUrl(image: string | null | undefined): string | undefined {
+  return image && /^https?:\/\//.test(image) ? image : undefined
+}
+
 export function mapUser(user: ApiUser): User {
   return {
     id: user.id,
     name: user.name,
     username: usernameFromEmail(user.email),
     email: user.email,
-    avatarUrl: user.image ?? undefined,
+    avatarUrl: toImageUrl(user.image),
     bio: user.bio ?? undefined,
     location: user.location ?? undefined,
     website: user.website ?? undefined,
@@ -35,6 +39,7 @@ export function mapProfile(profile: ApiProfile): User {
     followersCount: profile._count.followers,
     followingCount: profile._count.followings,
     postsCount: profile._count.posts,
+    followedByIds: (profile.followers ?? []).map((follower) => follower.followerId),
   }
 }
 
@@ -48,7 +53,7 @@ function mapAuthor(author: ApiPostAuthor, id: string): User {
     name: author.name,
     username: usernameFromEmail(author.email),
     email: author.email,
-    avatarUrl: author.image ?? undefined,
+    avatarUrl: toImageUrl(author.image),
     joinedAt: '',
     followingIds: [],
   }
@@ -85,12 +90,23 @@ const NOTIFICATION_TYPES: Record<ApiNotificationType, NotificationType> = {
 }
 
 export function mapNotification(notification: ApiNotification): Notification {
+  const creator = notification.creator
+
   return {
     id: notification.id,
     type: NOTIFICATION_TYPES[notification.type],
     recipientId: notification.userId,
     actorId: notification.creatorId,
-    actor: mapAuthor(notification.creator, notification.creatorId),
+    actor: creator
+      ? mapAuthor(creator, notification.creatorId)
+      : {
+          id: notification.creatorId,
+          name: 'Someone',
+          username: 'someone',
+          email: '',
+          joinedAt: '',
+          followingIds: [],
+        },
     postId: notification.postId ?? undefined,
     postText: notification.post?.content,
     commentText: notification.comment?.content,
