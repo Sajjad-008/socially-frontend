@@ -1,44 +1,25 @@
+import { request } from '@/api/client'
+import { mapNotification } from '@/api/mappers'
+import type { ApiNotification } from '@/types/api'
 import type { Notification } from '@/types'
-import { notifications as mockNotifications } from '@/mocks/notifications'
 
-const notifications: Notification[] = [...mockNotifications]
+export async function getNotifications(): Promise<Notification[]> {
+  const data = await request<ApiNotification[]>({
+    method: 'GET',
+    url: '/api/notifications',
+  })
 
-const delay = () => new Promise<void>((resolve) => setTimeout(resolve, 300))
-
-export interface NotificationsPage {
-  items: Notification[]
-  hasMore: boolean
-  unreadCount: number
+  return data.map(mapNotification)
 }
 
-export const notificationsService = {
-  async getNotifications(
-    userId: string,
-    page = 0,
-    pageSize = 10,
-  ): Promise<NotificationsPage> {
-    await delay()
-
-    const userNotifications = notifications
-      .filter((notification) => notification.recipientId === userId)
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-
-    const start = page * pageSize
-    const items = userNotifications.slice(start, start + pageSize)
-
-    return {
-      items,
-      hasMore: start + pageSize < userNotifications.length,
-      unreadCount: userNotifications.filter((notification) => !notification.read).length,
-    }
-  },
-
-  async getUnreadCount(userId: string): Promise<number> {
-    await delay()
-    return notifications.filter(
-      (notification) => notification.recipientId === userId && !notification.read,
-    ).length
-  },
+export async function markNotificationsRead(ids: string[]): Promise<void> {
+  await request<void>({
+    method: 'PATCH',
+    url: '/api/notifications',
+    data: { ids },
+  })
 }
+
+export const notificationsService = { getNotifications, markNotificationsRead }
 
 export default notificationsService

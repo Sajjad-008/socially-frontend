@@ -61,3 +61,23 @@ export interface ApiPost {
   comments: ApiComment[]
   _count: { likes: number; comments: number }
 }
+
+export type ApiNotificationType = 'LIKE' | 'COMMENT' | 'FOLLOW'
+
+export interface ApiNotificationCreator extends ApiPostAuthor {
+  id: string
+}
+
+export interface ApiNotification {
+  id: string
+  userId: string
+  creatorId: string
+  postId: string | null
+  commentId: string | null
+  type: ApiNotificationType
+  read: boolean
+  createdAt: string
+  creator: ApiNotificationCreator
+  post: { content: string } | null
+  comment: { content: string } | null
+}
