@@ -7,10 +7,10 @@ type AvatarProps = {
 }
 
 const sizeClasses = {
-  sm: 'h-6 w-6 text-xs',
-  md: 'h-8 w-8 text-sm',
-  lg: 'h-10 w-10 text-base',
-  xl: 'h-12 w-12 text-lg',
+  sm: 'h-8 w-8 text-sm',
+  md: 'h-10 w-10 text-lg',
+  lg: 'h-16 w-16 text-3xl',
+  xl: 'h-24 w-24 text-5xl',
 }
 
 function Avatar({ name, src, size = 'md' }: AvatarProps) {
@@ -20,7 +20,7 @@ function Avatar({ name, src, size = 'md' }: AvatarProps) {
 
   return (
     <div
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-green-100 font-semibold text-green-700 ${sizeClasses[size]}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-avatar font-semibold text-avatar-foreground ${sizeClasses[size]}`}
       role="img"
       aria-label={`${name} avatar`}
     >

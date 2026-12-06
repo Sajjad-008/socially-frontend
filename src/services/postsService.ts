@@ -1,102 +1,73 @@
-import type { Post, Comment } from '@/types'
-import { posts as mockPosts } from '@/mocks/posts'
-import { comments as mockComments } from '@/mocks/comments'
+import { request } from '@/api/client'
+import { mapPost } from '@/api/mappers'
+import type { ApiPost } from '@/types/api'
+import type { Post } from '@/types'
 
-let posts: Post[] = [...mockPosts]
-let comments: Comment[] = [...mockComments]
-
-export interface CreatePostInput {
+interface ApiCreatedPost {
+  id: string
   authorId: string
-  text: string
+  content: string
+  image: string | null
+  createdAt: string
+  updatedAt: string
 }
-
-const delay = () => new Promise<void>((resolve) => setTimeout(resolve, 300))
 
 export const postsService = {
   async getPosts(): Promise<Post[]> {
-    await delay()
-    return [...posts]
+    const data = await request<ApiPost[]>({
+      method: 'GET',
+      url: '/api/posts',
+    })
+
+    return data.map(mapPost)
   },
 
   async getPostsByAuthor(authorId: string): Promise<Post[]> {
-    await delay()
-    return posts.filter((post) => post.authorId === authorId)
+    const data = await request<ApiPost[]>({
+      method: 'GET',
+      url: `/api/users/${authorId}/posts`,
+    })
+
+    return data.map(mapPost)
   },
 
   async getLikedPosts(userId: string): Promise<Post[]> {
-    await delay()
-    return posts.filter((post) => post.likedByIds.includes(userId))
+    const data = await request<ApiPost[]>({
+      method: 'GET',
+      url: `/api/users/${userId}/likes`,
+    })
+
+    return data.map(mapPost)
   },
 
-  async getComments(postId: string): Promise<Comment[]> {
-    await delay()
-    return comments.filter((comment) => comment.postId === postId)
-  },
-
-  async addComment(postId: string, authorId: string, text: string): Promise<Comment> {
-    await delay()
-
-    const post = posts.find((item) => item.id === postId)
-    if (!post) throw new Error('Post not found')
-
-    const newComment: Comment = {
-      id: `comment-${Date.now()}`,
-      postId,
-      authorId,
-      text: text.trim(),
-      createdAt: new Date().toISOString(),
-    }
-
-    comments = [...comments, newComment]
-
-    posts = posts.map((item) =>
-      item.id === postId ? { ...item, commentsCount: item.commentsCount + 1 } : item,
-    )
-
-    return newComment
-  },
-
-  async toggleLike(postId: string, userId: string): Promise<Post> {
-    await delay()
-
-    const post = posts.find((item) => item.id === postId)
-    if (!post) throw new Error('Post not found')
-
-    const isLiked = post.likedByIds.includes(userId)
-
-    const updatedPost: Post = {
-      ...post,
-      likedByIds: isLiked
-        ? post.likedByIds.filter((id) => id !== userId)
-        : [...post.likedByIds, userId],
-    }
-
-    posts = posts.map((item) => (item.id === postId ? updatedPost : item))
-
-    return updatedPost
-  },
-
-  async addPost({ authorId, text }: CreatePostInput): Promise<Post> {
-    await delay()
-
-    const newPost: Post = {
-      id: `post-${Date.now()}`,
-      authorId,
-      text: text.trim(),
-      createdAt: new Date().toISOString(),
-      likedByIds: [],
-      commentsCount: 0,
-    }
-
-    posts = [newPost, ...posts]
-    return newPost
+  async createPost(text: string): Promise<ApiCreatedPost> {
+    return request<ApiCreatedPost>({
+      method: 'POST',
+      url: '/api/posts',
+      data: { content: text },
+    })
   },
 
   async deletePost(postId: string): Promise<void> {
-    await delay()
+    await request({
+      method: 'DELETE',
+      url: `/api/posts/${postId}`,
+    })
+  },
 
-    posts = posts.filter((post) => post.id !== postId)
-    comments = comments.filter((comment) => comment.postId !== postId)
+  async toggleLike(postId: string): Promise<void> {
+    await request({
+      method: 'PATCH',
+      url: `/api/posts/${postId}`,
+    })
+  },
+
+  async addComment(postId: string, text: string): Promise<void> {
+    await request({
+      method: 'POST',
+      url: `/api/posts/${postId}/comment`,
+      data: { content: text },
+    })
   },
 }
 

@@ -1,28 +1,30 @@
 import WhoToFollow from '@/features/follow/components/WhoToFollow'
-import { useUsersStore } from '@/store/usersStore'
-import type { User } from '@/types'
-import { getFollowersCount, getSuggestedUsers } from '@/utils/userSelectors'
+import { useRecommendedUsersQuery } from '@/features/follow/hooks/useRecommendedUsersQuery'
+import { useToggleFollowMutation } from '@/queries/users'
 
-interface FollowSuggestionsProps {
-  currentUser: User
-}
+export default function FollowSuggestions() {
+  const follow = useToggleFollowMutation()
+  const { data, isPending, isError, error, refetch, isRefetching } =
+    useRecommendedUsersQuery()
 
-export default function FollowSuggestions({ currentUser }: FollowSuggestionsProps) {
-  const users = useUsersStore((state) => state.users)
-  const toggleFollow = useUsersStore((state) => state.toggleFollow)
-
-  const suggested = getSuggestedUsers(users, currentUser.id).map((user) => ({
+  const users = (data ?? []).map((user) => ({
     id: user.id,
     name: user.name,
     username: user.username,
     avatarUrl: user.avatarUrl,
-    followersCount: getFollowersCount(users, user.id),
+    followersCount: user.followersCount ?? 0,
   }))
 
   return (
     <WhoToFollow
-      users={suggested}
-      onFollow={(targetId) => toggleFollow(currentUser.id, targetId)}
+      users={users}
+      isLoading={isPending}
+      isError={isError && data === undefined}
+      error={error}
+      onRetry={() => void refetch()}
+      isRetrying={isRefetching}
+      onFollow={(userId) => follow.mutate(userId)}
+      pendingUserId={follow.isPending ? follow.variables : null}
     />
   )
 }

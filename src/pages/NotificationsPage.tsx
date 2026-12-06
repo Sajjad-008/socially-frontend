@@ -1,72 +1,61 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppLayout from '@/components/layout/AppLayout'
-import ProfileSummaryCard from '@/components/shared/ProfileSummaryCard'
-import Skeleton from '@/components/ui/Skeleton'
+import CurrentUserCard from '@/components/shared/CurrentUserCard'
+import ErrorState from '@/components/ui/ErrorState'
 import NotificationList from '@/features/notifications/components/NotificationList'
-import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useSession } from '@/hooks/useSession'
-import { useNotificationsStore } from '@/store/notificationStore'
-import { usePostsStore } from '@/store/postsStore'
-import { useUsersStore } from '@/store/usersStore'
+import {
+  useMarkNotificationsReadMutation,
+  useNotificationsQuery,
+} from '@/queries/notifications'
+import { getErrorMessage } from '@/utils/getErrorMessage'
 
 export default function NotificationPage() {
   const navigate = useNavigate()
-  const { isLoggedIn } = useSession()
-  const { user, followersCount } = useCurrentUser()
-  const userId = user?.id
+  const {
+    isLoggedIn,
+    isLoading: sessionLoading,
+    isError: sessionError,
+    error: sessionErr,
+    refetch: refetchSession,
+  } = useSession()
 
-  const users = useUsersStore((state) => state.users)
-  const fetchUsers = useUsersStore((state) => state.fetchUsers)
+  const notificationsQuery = useNotificationsQuery(isLoggedIn)
+  const notifications = notificationsQuery.data ?? []
+  const error = notificationsQuery.isError
+    ? getErrorMessage(notificationsQuery.error)
+    : null
 
-  const posts = usePostsStore((state) => state.posts)
-  const postsLoading = usePostsStore((state) => state.loading)
-  const fetchPosts = usePostsStore((state) => state.fetchPosts)
-
-  const notifications = useNotificationsStore((state) => state.notifications)
-  const unreadCount = useNotificationsStore((state) => state.unreadCount)
-  const notificationsLoading = useNotificationsStore((state) => state.loading)
-  const hasMore = useNotificationsStore((state) => state.hasMore)
-  const loadNotifications = useNotificationsStore((state) => state.loadNotifications)
-  const loadMore = useNotificationsStore((state) => state.loadMore)
+  const markRead = useMarkNotificationsReadMutation()
 
   useEffect(() => {
-    if (!isLoggedIn) navigate('/login', { replace: true })
-  }, [isLoggedIn, navigate])
+    if (!sessionLoading && !isLoggedIn && !sessionError) {
+      navigate('/login', { replace: true })
+    }
+  }, [sessionLoading, isLoggedIn, sessionError, navigate])
 
-  useEffect(() => {
-    fetchPosts()
-    fetchUsers()
-  }, [fetchPosts, fetchUsers])
-
-  useEffect(() => {
-    if (userId) loadNotifications(userId)
-  }, [userId, loadNotifications])
+  if (sessionError) {
+    return (
+      <AppLayout wide>
+        <ErrorState error={sessionErr} onRetry={() => void refetchSession()} />
+      </AppLayout>
+    )
+  }
 
   if (!isLoggedIn) return null
 
-  const left = user ? (
-    <ProfileSummaryCard user={user} followersCount={followersCount} />
-  ) : (
-    <Skeleton className="h-64 w-full rounded-xl" />
-  )
-
-  const loading =
-    notificationsLoading ||
-    !user ||
-    users.length === 0 ||
-    (postsLoading && posts.length === 0)
+  const loading = !error && notificationsQuery.isPending
 
   return (
-    <AppLayout left={left} wide={true}>
+    <AppLayout left={<CurrentUserCard />} wide>
       <NotificationList
         notifications={notifications}
-        users={users}
-        posts={posts}
-        unreadCount={unreadCount}
         loading={loading}
-        hasMore={hasMore}
-        onLoadMore={loadMore}
+        error={error}
+        onRetry={() => void notificationsQuery.refetch()}
+        markingRead={markRead.isPending}
+        onMarkAllRead={(ids) => markRead.mutate(ids)}
       />
     </AppLayout>
   )

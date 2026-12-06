@@ -8,11 +8,11 @@ export interface User {
   location?: string
   website?: string
   joinedAt: string
-  /** قدیمی (mock). با API خالی است؛ از followingCount استفاده کنید. */
   followingIds: string[]
   followersCount?: number
   followingCount?: number
   postsCount?: number
+  followedByIds?: string[]
 }
 
 export interface Comment {
@@ -38,14 +38,16 @@ export interface Post {
   comments?: Comment[]
 }
 
-export type NotificationType = 'like' | 'comment'
+export type NotificationType = 'like' | 'comment' | 'follow'
 
 export interface Notification {
   id: string
   type: NotificationType
   recipientId: string
   actorId: string
-  postId: string
+  actor: User
+  postId?: string
+  postText?: string
   commentText?: string
   createdAt: string
   read: boolean

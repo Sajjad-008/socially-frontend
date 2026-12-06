@@ -29,7 +29,7 @@ export interface ApiSessionData {
 
 export interface ApiProfile extends ApiUser {
   _count: { followers: number; followings: number; posts: number }
-  followers: unknown[]
+  followers: { followerId: string }[]
 }
 
 export interface ApiRecommendedUser extends ApiUser {
@@ -60,4 +60,24 @@ export interface ApiPost {
   likes: { userId: string }[]
   comments: ApiComment[]
   _count: { likes: number; comments: number }
+}
+
+export type ApiNotificationType = 'LIKE' | 'COMMENT' | 'FOLLOW'
+
+export interface ApiNotificationCreator extends ApiPostAuthor {
+  id: string
+}
+
+export interface ApiNotification {
+  id: string
+  userId: string
+  creatorId: string
+  postId: string | null
+  commentId: string | null
+  type: ApiNotificationType
+  read: boolean
+  createdAt: string
+  creator: ApiNotificationCreator
+  post: { content: string } | null
+  comment: { content: string } | null
 }
