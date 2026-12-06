@@ -186,6 +186,16 @@ export function MenuIcon(props: IconProps) {
   )
 }
 
+export function LogoutIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6.66667 3.33333H3.33333C2.96514 3.33333 2.66667 3.63181 2.66667 4V12C2.66667 12.3682 2.96514 12.6667 3.33333 12.6667H6.66667" />
+      <path d="M7.33333 8H13.3333" />
+      <path d="M10.6667 5.33333L13.3333 8L10.6667 10.6667" />
+    </Icon>
+  )
+}
+
 export function ArrowLeftIcon(props: IconProps) {
   return (
     <Icon {...props}>

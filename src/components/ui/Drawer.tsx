@@ -7,10 +7,17 @@ interface DrawerProps {
   open: boolean
   onClose: () => void
   title?: string
+  headerAction?: ReactNode
   children: ReactNode
 }
 
-export default function Drawer({ open, onClose, title = 'Menu', children }: DrawerProps) {
+export default function Drawer({
+  open,
+  onClose,
+  title = 'Menu',
+  headerAction,
+  children,
+}: DrawerProps) {
   useEffect(() => {
     if (!open) return
 
@@ -49,12 +56,15 @@ export default function Drawer({ open, onClose, title = 'Menu', children }: Draw
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-xl font-bold">Socially</span>
-          <IconButton
-            variant="theme"
-            aria-label="Close menu"
-            onClick={onClose}
-            icon={<CloseIcon />}
-          />
+          <div className="flex items-center gap-2">
+            {headerAction}
+            <IconButton
+              variant="theme"
+              aria-label="Close menu"
+              onClick={onClose}
+              icon={<CloseIcon />}
+            />
+          </div>
         </div>
         {children}
       </aside>
