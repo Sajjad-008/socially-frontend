@@ -84,7 +84,7 @@ src/
 
 - [Sajjad-008] (سرگروه): لایه API، session، Router، Layout، Navbar
 - [fatemehheydarid]: احراز هویت
-- [hastiheshmatian]: پست‌ها
+- [hastiheshmatian] پست‌ها
 - [jayrq]: اعلان‌ها، Dialog
 - [mahdimilioner]: پروفایل و Follow
 - [melikaAligar]: ErrorState، Toast، Who to Follow، حالت‌های Loading
