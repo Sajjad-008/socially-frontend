@@ -1,75 +1,90 @@
-# React + TypeScript + Vite
+# Socially
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+رابط کاربری یک شبکه اجتماعی مشابه X (توییتر)، پروژه پایانی بوت‌کمپ فرانت‌اند. کاربران می‌توانند ثبت‌نام و ورود کنند، پست بسازند و حذف کنند، لایک و کامنت بگذارند، دیگران را دنبال کنند، پروفایل خود را ویرایش کنند و اعلان‌ها را ببینند.
 
-Currently, two official plugins are available:
+- فاز ۱: پیاده‌سازی UI بر اساس Figma (Dark و Light، Responsive)
+- فاز ۲: اتصال به API واقعی (Authentication، پست‌ها، کاربران، اعلان‌ها)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## امکانات
 
-## React Compiler
+- ثبت‌نام، ورود و خروج با session واقعی (cookie)
+- فید پست‌ها، ساخت و حذف پست (با تأیید)، لایک (Optimistic Update) و کامنت
+- پروفایل کاربر، تب Posts و Likes، ویرایش پروفایل، Follow و Unfollow
+- پیشنهاد کاربران (Who to Follow)
+- اعلان‌ها و «Mark all as read»
+- تم Dark و Light و منوی کشویی موبایل
+- حالت‌های Loading (Skeleton)، Error (با «Try again») و خالی، و Toast برای خطای عملیات
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## تکنولوژی‌ها
 
-## Expanding the ESLint configuration
+React 19، TypeScript، Vite، Tailwind CSS 4، React Router، TanStack Query، Axios، Zod، React Hook Form، Zustand (فقط برای تم و toast)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## راه‌اندازی
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+نیازمندی: Node.js نسخه 20.19 یا بالاتر.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm ci
+cp .env.example .env     # در ویندوز: Copy-Item .env.example .env
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+متغیر `VITE_API_BASE_URL` آدرس API است. اسکریپت‌ها: `npm run dev`، `npm run build`، `npm run lint`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### نکته درباره ورود (cookie)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+سرور session را با cookie مدیریت می‌کند و پروژه روی دامنه‌ای دیگر اجرا می‌شود، پس cookie «سمت سوم» حساب می‌شود. اگر بعد از ورود هنوز مهمان بودید، حفاظت ردیابی Firefox (سپر کنار آدرس) را برای `localhost` خاموش کنید یا third-party cookies را در Chrome مجاز کنید. cookie را در Application ← Cookies روی دامنه‌ی سرور ببینید، نه `localhost`.
+
+## معماری
+
+مسیر داده:
 
 ```
+کامپوننت ← hook (src/queries) ← service (src/services) ← request (src/api/client)
+```
+
+- کامپوننت‌ها مستقیم API صدا نمی‌زنند.
+- داده سرور فقط در React Query نگهداری می‌شود (بدون state تکراری).
+- خطای هر درخواست به `ApiError` تبدیل می‌شود و کاربر با Toast یا `ErrorState` باخبر می‌شود.
+- پاسخ سرور در `src/api/mappers.ts` به typeهای برنامه تبدیل می‌شود.
+
+```
+src/
+├── api/          Axios، ApiError، mapperها
+├── components/   ui (پایه)، shared (مشترک)، layout، icons
+├── features/     auth، feed، follow، notifications، profile
+├── hooks/        useSession، useCurrentUser
+├── lib/          queryClient
+├── pages/        هر صفحه یک فایل
+├── queries/      hookهای React Query و queryKeys
+├── routes/       Router و گاردهای مسیر
+├── schemas/      اسکیماهای Zod
+├── services/     درخواست به هر endpoint
+├── store/        themeStore، toastStore
+├── types/        typeهای دامنه و پاسخ API
+└── utils/
+```
+
+### تم
+
+رنگ‌ها فقط به‌صورت token (`bg-bg`، `text-content`، `border-border`، ...) استفاده می‌شوند و با کلاس `dark` روی `<html>` عوض می‌شوند.
+
+## قراردادهای Git
+
+شاخه‌های `main` (نسخه تحویلی) و `dev` (یکپارچه‌سازی)، هر کار یک شاخه `feature/...` و Pull Request با بازبینی. پیام commit به‌صورت `feat:`، `fix:`، `refactor:`، `chore:`. روی هر PR دستورهای `npm run lint` و `npm run build` اجرا می‌شود (GitHub Actions).
+
+## محدودیت‌های شناخته‌شده
+
+- فیلد `image` در API فقط شناسه است و آدرس عکس مشخص نیست؛ به‌جای عکس، حرف اول نام نمایش داده می‌شود.
+- `username` از بخش قبل از `@` ایمیل ساخته می‌شود (API فیلد username ندارد).
+- لایک پست خود کاربر توسط سرور پذیرفته نمی‌شود و دکمه برایش غیرفعال است.
+- اعلان‌ها به ساخته شدن آن‌ها توسط سرور وابسته است.
+
+## تیم
+
+- [Sajjad-008] (سرگروه): لایه API، session، Router، Layout، Navbar
+- [fatemehheydarid]: احراز هویت
+- [hastiheshmatian]: پست‌ها
+- [jayrq]: اعلان‌ها، Dialog
+- [mahdimilioner]: پروفایل و Follow
+- [melikaAligar]: ErrorState، Toast، Who to Follow، حالت‌های Loading
