@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/api/ApiError'
 import { getNotifications, markNotificationsRead } from '@/services/notificationsService'
-import { toast } from '@/store/toastStore'
 import type { Notification } from '@/types'
 import { queryKeys } from './queryKeys'
 
@@ -42,14 +41,10 @@ export function useMarkNotificationsReadMutation() {
       return { previous }
     },
 
-    onError: (error: unknown, _ids: string[], context: MarkReadContext | undefined) => {
+    onError: (_error: unknown, _ids: string[], context: MarkReadContext | undefined) => {
       if (context) {
         queryClient.setQueryData(queryKeys.notifications, context.previous)
       }
-
-      toast.error(
-        error instanceof Error ? error.message : 'Unable to mark notifications as read.',
-      )
     },
 
     onSettled: () => {

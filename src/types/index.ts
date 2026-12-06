@@ -8,11 +8,11 @@ export interface User {
   location?: string
   website?: string
   joinedAt: string
-  /** قدیمی (mock). با API خالی است؛ از followingCount استفاده کنید. */
   followingIds: string[]
   followersCount?: number
   followingCount?: number
   postsCount?: number
+  followedByIds?: string[]
 }
 
 export interface Comment {

@@ -29,7 +29,7 @@ export interface ApiSessionData {
 
 export interface ApiProfile extends ApiUser {
   _count: { followers: number; followings: number; posts: number }
-  followers: unknown[]
+  followers: { followerId: string }[]
 }
 
 export interface ApiRecommendedUser extends ApiUser {
