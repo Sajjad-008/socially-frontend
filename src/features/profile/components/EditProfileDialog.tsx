@@ -4,10 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import Dialog from '@/components/ui/Dialog'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
-import {
-  editProfileSchema,
-  type EditProfileFormValues,
-} from '@/schemas/profile'
+import { editProfileSchema, type EditProfileFormValues } from '@/schemas/profile'
 import type { User } from '@/types'
 import type { UpdateProfileInput } from '@/services/usersService'
 
@@ -127,7 +124,7 @@ export default function EditProfileDialog({
         />
 
         {errors.root?.message && (
-          <p className="text-sm text-red-500">{errors.root.message}</p>
+          <p className="text-sm text-danger">{errors.root.message}</p>
         )}
       </form>
     </Dialog>
