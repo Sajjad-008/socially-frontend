@@ -14,23 +14,14 @@ export function useUpdateProfileMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ userId, data }: UpdateProfileVariables) =>
-      updateProfile(userId, data),
+    mutationFn: ({ userId, data }: UpdateProfileVariables) => updateProfile(userId, data),
 
     onSuccess: async (_, variables) => {
       await queryClient.invalidateQueries({
         queryKey: queryKeys.profile(variables.username),
       })
-
       toast.success('Profile updated successfully.')
     },
-
-    onError: (error) => {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Unable to update your profile.',
-      )
-    },
+    // خطا را MutationCache (src/lib/queryClient.ts) به‌صورت toast نشان می‌دهد
   })
 }
