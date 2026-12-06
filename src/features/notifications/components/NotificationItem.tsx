@@ -1,28 +1,8 @@
-import { ChatIcon, HeartIcon } from '@/components/icons'
+import { ChatIcon, HeartIcon, UserIcon } from '@/components/icons'
 import Avatar from '@/components/ui/Avatar'
 import type { Notification } from '@/types'
 import formatRelativeTime from '@/utils/formatRelativeTime'
-
-function FollowIcon({ size = 16, className }: { size?: number; className?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-    >
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M19 8v6M22 11h-6" />
-    </svg>
-  )
-}
+import { Link } from 'react-router-dom'
 
 const MESSAGES = {
   like: ' liked your post',
@@ -51,9 +31,16 @@ export default function NotificationItem({ notification }: NotificationItemProps
         <div className="flex items-center gap-2 text-sm text-content">
           {type === 'comment' && <ChatIcon size={16} className="shrink-0 text-brand" />}
           {type === 'like' && <HeartIcon size={16} className="shrink-0 text-danger" />}
-          {type === 'follow' && <FollowIcon size={16} className="shrink-0 text-brand" />}
+          {type === 'follow' && <UserIcon size={16} className="shrink-0 text-brand" />}
           <span className="min-w-0">
-            <span className="font-semibold">{actorName}</span>
+            <Link
+              to={`/profile/${actor.username}`}
+              className="group block min-w-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content-muted"
+            >
+              <span className={'truncate text-content group-hover:underline'}>
+                {actorName}
+              </span>
+            </Link>
             {MESSAGES[type]}
           </span>
           {!read && (
