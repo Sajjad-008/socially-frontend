@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   BellIcon,
   HomeIcon,
+  LogoutIcon,
   MenuIcon,
   UserIcon,
   type IconProps,
@@ -72,11 +73,11 @@ export default function Navbar() {
               variant="pure"
               size="s"
               className={navLinkClass}
+              aria-label={logoutMutation.isPending ? 'Signing out' : 'Sign out'}
               onClick={handleLogout}
               disabled={logoutMutation.isPending}
-            >
-              {logoutMutation.isPending ? 'Signing out...' : 'Sign Out'}
-            </Button>
+              icon={<LogoutIcon />}
+            />
           )}
         </nav>
 
@@ -92,7 +93,21 @@ export default function Navbar() {
         </div>
       </div>
 
-      <Drawer open={menuOpen} onClose={closeMenu}>
+      <Drawer
+        open={menuOpen}
+        onClose={closeMenu}
+        headerAction={
+          isLoggedIn ? (
+            <Button
+              variant="pure"
+              aria-label={logoutMutation.isPending ? 'Signing out' : 'Sign out'}
+              onClick={handleLogout}
+              disabled={logoutMutation.isPending}
+              icon={<LogoutIcon />}
+            />
+          ) : undefined
+        }
+      >
         <nav className="flex flex-col gap-1" aria-label="Mobile">
           {items.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} onClick={closeMenu} className={navLinkClass}>
@@ -104,16 +119,6 @@ export default function Navbar() {
             <Link to="/login" onClick={closeMenu} className={`${signInClass} mt-2`}>
               Sign In
             </Link>
-          )}
-          {isLoggedIn && (
-            <Button
-              variant="pure"
-              className={`${navLinkClass} mt-2`}
-              onClick={handleLogout}
-              disabled={logoutMutation.isPending}
-            >
-              {logoutMutation.isPending ? 'Signing out...' : 'Sign Out'}
-            </Button>
           )}
         </nav>
         {isLoggedIn && user && (
