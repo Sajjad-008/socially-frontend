@@ -35,7 +35,7 @@ export default function NotificationItem({ notification }: NotificationItemProps
           <span className="min-w-0">
             <Link
               to={`/profile/${actor.username}`}
-              className="group block min-w-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content-muted"
+              className="group min-w-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content-muted "
             >
               <span className={'truncate text-content group-hover:underline'}>
                 {actorName}
