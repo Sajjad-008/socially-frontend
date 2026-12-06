@@ -38,14 +38,16 @@ export interface Post {
   comments?: Comment[]
 }
 
-export type NotificationType = 'like' | 'comment'
+export type NotificationType = 'like' | 'comment' | 'follow'
 
 export interface Notification {
   id: string
   type: NotificationType
   recipientId: string
   actorId: string
-  postId: string
+  actor: User
+  postId?: string
+  postText?: string
   commentText?: string
   createdAt: string
   read: boolean

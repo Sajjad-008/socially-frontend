@@ -1,12 +1,14 @@
 import type {
   ApiComment,
+  ApiNotification,
+  ApiNotificationType,
   ApiPost,
   ApiPostAuthor,
   ApiProfile,
   ApiRecommendedUser,
   ApiUser,
 } from '@/types/api'
-import type { Comment, Post, User } from '@/types'
+import type { Comment, Notification, NotificationType, Post, User } from '@/types'
 
 export function usernameFromEmail(email: string): string {
   return email.split('@')[0] ?? email
@@ -73,5 +75,26 @@ export function mapPost(post: ApiPost): Post {
     likedByIds: post.likes.map((like) => like.userId),
     commentsCount: post.comments.length,
     comments: post.comments.map((comment) => mapComment(comment, post.id)),
+  }
+}
+
+const NOTIFICATION_TYPES: Record<ApiNotificationType, NotificationType> = {
+  LIKE: 'like',
+  COMMENT: 'comment',
+  FOLLOW: 'follow',
+}
+
+export function mapNotification(notification: ApiNotification): Notification {
+  return {
+    id: notification.id,
+    type: NOTIFICATION_TYPES[notification.type],
+    recipientId: notification.userId,
+    actorId: notification.creatorId,
+    actor: mapAuthor(notification.creator, notification.creatorId),
+    postId: notification.postId ?? undefined,
+    postText: notification.post?.content,
+    commentText: notification.comment?.content,
+    createdAt: notification.createdAt,
+    read: notification.read,
   }
 }
