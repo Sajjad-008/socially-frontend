@@ -1,20 +1,19 @@
 import { useState, type ComponentType } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   BellIcon,
   HomeIcon,
-  LogoutIcon,
   MenuIcon,
   UserIcon,
   type IconProps,
 } from '@/components/icons'
+import ProfileSummaryCard from '@/components/shared/ProfileSummaryCard'
+import Button from '@/components/ui/Button'
 import Drawer from '@/components/ui/Drawer'
 import IconButton from '@/components/ui/IconButton'
-import { Button } from '@/components/ui/Button'
 import ThemeToggle from '@/components/ui/ThemeToggle'
-import { useSession } from '@/hooks/useSession'
-import ProfileSummaryCard from '@/components/shared/ProfileSummaryCard'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { useSession } from '@/hooks/useSession'
 import { useLogoutMutation } from '@/queries/auth'
 
 interface NavItem {
@@ -32,10 +31,12 @@ const NAV_ITEMS: NavItem[] = [
 
 const navLinkClass =
   'inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm text-content hover:bg-btn-tertiary'
+const mobileLinkClass = `${navLinkClass} justify-center`
 const signInClass =
   'inline-flex h-8 items-center justify-center rounded-md bg-btn-primary px-3 text-sm font-semibold text-content-opposite shadow-sm hover:bg-btn-primary-hover'
 
 export default function Navbar() {
+  const navigate = useNavigate()
   const { isLoggedIn } = useSession()
   const { user, followersCount } = useCurrentUser()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -43,8 +44,14 @@ export default function Navbar() {
 
   const items = NAV_ITEMS.filter((item) => !item.requiresAuth || isLoggedIn)
   const closeMenu = () => setMenuOpen(false)
+
   const handleLogout = () => {
-    logoutMutation.mutate(undefined, { onSuccess: closeMenu })
+    logoutMutation.mutate(undefined, {
+      onSuccess: () => {
+        closeMenu()
+        navigate('/')
+      },
+    })
   }
 
   return (
@@ -73,11 +80,11 @@ export default function Navbar() {
               variant="pure"
               size="s"
               className={navLinkClass}
-              aria-label={logoutMutation.isPending ? 'Signing out' : 'Sign out'}
               onClick={handleLogout}
               disabled={logoutMutation.isPending}
-              icon={<LogoutIcon />}
-            />
+            >
+              {logoutMutation.isPending ? 'Signing out...' : 'Sign Out'}
+            </Button>
           )}
         </nav>
 
@@ -93,24 +100,10 @@ export default function Navbar() {
         </div>
       </div>
 
-      <Drawer
-        open={menuOpen}
-        onClose={closeMenu}
-        headerAction={
-          isLoggedIn ? (
-            <Button
-              variant="pure"
-              aria-label={logoutMutation.isPending ? 'Signing out' : 'Sign out'}
-              onClick={handleLogout}
-              disabled={logoutMutation.isPending}
-              icon={<LogoutIcon />}
-            />
-          ) : undefined
-        }
-      >
+      <Drawer open={menuOpen} onClose={closeMenu}>
         <nav className="flex flex-col gap-1" aria-label="Mobile">
           {items.map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} onClick={closeMenu} className={navLinkClass}>
+            <Link key={to} to={to} onClick={closeMenu} className={mobileLinkClass}>
               <Icon />
               {label}
             </Link>
@@ -119,6 +112,16 @@ export default function Navbar() {
             <Link to="/login" onClick={closeMenu} className={`${signInClass} mt-2`}>
               Sign In
             </Link>
+          )}
+          {isLoggedIn && (
+            <Button
+              variant="pure"
+              className={`${mobileLinkClass} mt-2`}
+              onClick={handleLogout}
+              disabled={logoutMutation.isPending}
+            >
+              {logoutMutation.isPending ? 'Signing out...' : 'Sign Out'}
+            </Button>
           )}
         </nav>
         {isLoggedIn && user && (
