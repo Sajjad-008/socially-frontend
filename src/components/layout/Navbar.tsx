@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   BellIcon,
   HomeIcon,
+  LogoutIcon,
   MenuIcon,
   UserIcon,
   type IconProps,
@@ -83,6 +84,7 @@ export default function Navbar() {
               onClick={handleLogout}
               disabled={logoutMutation.isPending}
             >
+              <LogoutIcon />
               {logoutMutation.isPending ? 'Signing out...' : 'Sign Out'}
             </Button>
           )}
@@ -120,6 +122,7 @@ export default function Navbar() {
               onClick={handleLogout}
               disabled={logoutMutation.isPending}
             >
+              <LogoutIcon />
               {logoutMutation.isPending ? 'Signing out...' : 'Sign Out'}
             </Button>
           )}
