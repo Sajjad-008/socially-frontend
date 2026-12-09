@@ -36,6 +36,7 @@ export default function CreatePost({ currentUser }: CreatePostProps) {
         onChange={setText}
         onSubmit={handleSubmit}
         submitLabel="Post"
+        isSubmitting={createPostMutation.isPending}
       />
     </Card>
   )

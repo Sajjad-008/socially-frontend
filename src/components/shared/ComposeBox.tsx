@@ -3,6 +3,7 @@ import { SendIcon } from '@/components/icons'
 import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import Spinner from '@/components/ui/Spinner'
 
 interface ComposeUser {
   name: string
@@ -16,6 +17,8 @@ interface ComposeBoxProps {
   onChange: (value: string) => void
   onSubmit: () => void
   submitLabel: 'Post' | 'Comment'
+  minLength?: number
+  isSubmitting?: boolean
 }
 
 export function ComposeBox({
@@ -25,8 +28,12 @@ export function ComposeBox({
   onChange,
   onSubmit,
   submitLabel,
+  minLength = 5,
+  isSubmitting = false,
 }: ComposeBoxProps) {
-  const canSubmit = value.trim().length > 0
+  const length = value.trim().length
+  const canSubmit = length >= minLength && !isSubmitting
+  const showHint = length > 0 && length < minLength
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -50,8 +57,17 @@ export function ComposeBox({
 
       <div className="border-t border-border" />
 
-      <div className="flex justify-end">
-        <Button type="submit" disabled={!canSubmit} icon={<SendIcon />}>
+      <div className="flex items-center justify-between gap-3">
+        {showHint ? (
+          <p className="text-xs text-content-muted">At least {minLength} characters</p>
+        ) : (
+          <span />
+        )}
+        <Button
+          type="submit"
+          disabled={!canSubmit}
+          icon={isSubmitting ? <Spinner /> : <SendIcon />}
+        >
           {submitLabel}
         </Button>
       </div>

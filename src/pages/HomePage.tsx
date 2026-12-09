@@ -101,6 +101,9 @@ export default function HomePage() {
             onToggleComments={handleToggleComments}
             onDelete={isLoggedIn ? setPostToDelete : undefined}
             openCommentsId={openCommentsId}
+            deletingPostId={
+              deletePostMutation.isPending ? (deletePostMutation.variables ?? null) : null
+            }
             renderComments={(post) =>
               user ? (
                 <PostComments className="mt-4" post={post} currentUser={user} />

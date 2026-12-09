@@ -17,6 +17,7 @@ interface CommentSectionProps {
   onSubmit: () => void
   isLoading?: boolean
   className?: string
+  isSubmitting?: boolean
 }
 
 export default function CommentSection({
@@ -27,6 +28,7 @@ export default function CommentSection({
   onSubmit,
   isLoading = false,
   className,
+  isSubmitting = false,
 }: CommentSectionProps) {
   const classes = ['flex flex-col gap-4 border-t border-border pt-4', className]
     .filter(Boolean)
@@ -76,6 +78,7 @@ export default function CommentSection({
         onChange={onChange}
         onSubmit={onSubmit}
         submitLabel="Comment"
+        isSubmitting={isSubmitting}
       />
     </div>
   )

@@ -4,6 +4,7 @@ import { TrashIcon } from '@/components/icons'
 import Avatar from '@/components/ui/Avatar'
 import IconButton from '@/components/ui/IconButton'
 import SocialAction from '@/components/ui/SocialAction'
+import Spinner from '@/components/ui/Spinner'
 import type { Post, User } from '@/types'
 import formatRelativeTime from '@/utils/formatRelativeTime'
 
@@ -15,6 +16,7 @@ interface PostCardProps {
   onLike: () => void
   onToggleComments: () => void
   onDelete?: () => void
+  deleting?: boolean
   commentsOpen?: boolean
   children?: ReactNode
 }
@@ -27,6 +29,7 @@ function PostCard({
   onLike,
   onToggleComments,
   onDelete,
+  deleting = false,
   commentsOpen = false,
   children,
 }: PostCardProps) {
@@ -61,9 +64,12 @@ function PostCard({
             {isOwn && onDelete && (
               <IconButton
                 variant="trash"
-                icon={<TrashIcon className="h-4 w-4" />}
-                aria-label="Delete post"
+                icon={
+                  deleting ? <Spinner size={16} /> : <TrashIcon className="h-4 w-4" />
+                }
+                aria-label={deleting ? 'Deleting post' : 'Delete post'}
                 onClick={onDelete}
+                disabled={deleting}
                 className="-mt-1.5"
               />
             )}
