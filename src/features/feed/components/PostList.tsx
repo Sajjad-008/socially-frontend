@@ -13,6 +13,8 @@ interface PostListProps {
   onLike: (postId: string) => void
   onToggleComments: (postId: string) => void
   onDelete?: (postId: string) => void
+  /** پستی که الان حذف می‌شود (اسپینر نشان داده می‌شود) */
+  deletingPostId?: string | null
   openCommentsId?: string | null
   renderComments?: (post: Post) => ReactNode
 }
@@ -26,6 +28,7 @@ function PostList({
   onLike,
   onToggleComments,
   onDelete,
+  deletingPostId = null,
   openCommentsId = null,
   renderComments,
 }: PostListProps) {
@@ -69,6 +72,7 @@ function PostList({
             onLike={() => onLike(post.id)}
             onToggleComments={() => onToggleComments(post.id)}
             onDelete={onDelete ? () => onDelete(post.id) : undefined}
+            deleting={deletingPostId === post.id}
             commentsOpen={isOpen}
           >
             {isOpen && renderComments?.(post)}
