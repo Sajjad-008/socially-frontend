@@ -80,6 +80,14 @@
   html {
     scrollbar-gutter: stable;
   }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 @keyframes dialog-fade-in {
   from {
