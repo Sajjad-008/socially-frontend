@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import GuestRoute from './GuestRoute'
 import ProtectedRoute from './ProtectedRoute'
 import HomePage from '@/pages/HomePage'
@@ -7,6 +7,7 @@ import RegisterPage from '@/pages/RegisterPage'
 import NotificationsPage from '@/pages/NotificationsPage'
 import ProfilePage from '@/pages/ProfilePage'
 import UserProfilePage from '@/pages/UserProfilePage'
+import NotFoundPage from '@/pages/NotFoundPage'
 
 export default function AppRouter() {
   return (
@@ -25,7 +26,7 @@ export default function AppRouter() {
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   )
