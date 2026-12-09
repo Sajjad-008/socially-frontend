@@ -34,7 +34,10 @@ export function useLogoutMutation() {
   return useMutation({
     mutationFn: () => authService.logout(),
     onSuccess: () => {
-      queryClient.clear()
+      queryClient.setQueryData<User | null>(queryKeys.session, null)
+      queryClient.removeQueries({ queryKey: ['profile'] })
+      queryClient.removeQueries({ queryKey: queryKeys.recommendedUsers })
+      queryClient.removeQueries({ queryKey: queryKeys.notifications })
     },
   })
 }
