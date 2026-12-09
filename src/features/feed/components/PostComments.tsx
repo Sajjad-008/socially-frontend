@@ -41,6 +41,7 @@ export default function PostComments({
       value={text}
       onChange={setText}
       onSubmit={handleSubmit}
+      isSubmitting={addComment.isPending}
     />
   )
 }
