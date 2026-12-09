@@ -10,23 +10,16 @@ import ProfileHeader from '@/features/profile/components/ProfileHeader'
 import ProfileHeaderSkeleton from '@/features/profile/components/ProfileHeaderSkeleton'
 import ProfilePostsSection from '@/features/profile/components/ProfilePostsSection'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
-import { useUserPostsQuery } from '@/queries/posts'
+import { usePostsQuery } from '@/queries/posts'
 import { useUpdateProfileMutation } from '@/queries/profileMutations'
 
 export default function ProfilePage() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
 
-  const {
-    user,
-    followersCount,
-    isLoading,
-    isError,
-    error,
-    isRefetching,
-    refetch,
-  } = useCurrentUser()
+  const { user, followersCount, isLoading, isError, error, isRefetching, refetch } =
+    useCurrentUser()
 
-  const postsQuery = useUserPostsQuery(user?.id)
+  const postsQuery = usePostsQuery()
   const updateProfileMutation = useUpdateProfileMutation()
 
   if (isLoading) {
@@ -64,7 +57,11 @@ export default function ProfilePage() {
         <ProfileHeader
           user={user}
           followersCount={followersCount}
-          postsCount={postsQuery.data?.length ?? user.postsCount ?? 0}
+          postsCount={
+            postsQuery.data
+              ? postsQuery.data.filter((post) => post.authorId === user.id).length
+              : (user.postsCount ?? 0)
+          }
           isOwnProfile
           isFollowing={false}
           onEditProfile={() => setIsEditDialogOpen(true)}

@@ -6,12 +6,14 @@ export function useCurrentUser() {
   const sessionUser = session.user
   const profile = useProfileQuery(sessionUser?.username)
 
+  const profileData =
+    profile.data && profile.data.id === sessionUser?.id ? profile.data : undefined
   const profileFailed = profile.isError && profile.data === undefined
-  const user = profile.data ?? sessionUser
+  const user = profileData ?? sessionUser
 
   return {
     user,
-    followersCount: profile.data?.followersCount ?? 0,
+    followersCount: profileData?.followersCount ?? 0,
     isLoading: session.isLoading || (sessionUser !== null && profile.isPending),
     isError: session.isError || profileFailed,
     error: session.isError ? session.error : profile.error,
