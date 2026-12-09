@@ -1,4 +1,4 @@
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import AppLayout from '@/components/layout/AppLayout'
 import CurrentUserCard from '@/components/shared/CurrentUserCard'
 import ProfileSummaryCardSkeleton from '@/components/shared/ProfileSummaryCardSkeleton'
@@ -6,16 +6,20 @@ import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
 import Skeleton from '@/components/ui/Skeleton'
 import { ApiError } from '@/api/ApiError'
+import WelcomeCard from '@/features/auth/components/WelcomeCard'
 import FollowSuggestions from '@/features/follow/components/FollowSuggestions'
 import ProfileHeader from '@/features/profile/components/ProfileHeader'
 import ProfileHeaderSkeleton from '@/features/profile/components/ProfileHeaderSkeleton'
 import ProfilePostsSection from '@/features/profile/components/ProfilePostsSection'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { useSession } from '@/hooks/useSession'
 import { useProfileQuery } from '@/queries/profile'
 import { useToggleFollowMutation } from '@/queries/users'
 
 export default function UserProfilePage() {
   const { username } = useParams()
+  const navigate = useNavigate()
+  const { isLoggedIn } = useSession()
 
   const {
     user: currentUser,
@@ -45,7 +49,7 @@ export default function UserProfilePage() {
     )
   }
 
-  if (meError || !currentUser) {
+  if (meError) {
     return (
       <AppLayout>
         <ErrorState
@@ -63,9 +67,10 @@ export default function UserProfilePage() {
   const notFound = profile.error instanceof ApiError && profile.error.status === 404
 
   let content
-
   if (profileUser) {
-    const isFollowing = profileUser.followedByIds?.includes(currentUser.id) ?? false
+    const isFollowing = currentUser
+      ? (profileUser.followedByIds?.includes(currentUser.id) ?? false)
+      : false
 
     content = (
       <div className="flex flex-col gap-4">
@@ -76,9 +81,8 @@ export default function UserProfilePage() {
           isOwnProfile={false}
           isFollowing={isFollowing}
           onFollowToggle={() => {
-            if (!followMutation.isPending) {
-              followMutation.mutate(profileUser.id)
-            }
+            if (!currentUser) return navigate('/login')
+            if (!followMutation.isPending) followMutation.mutate(profileUser.id)
           }}
         />
         <ProfilePostsSection profileUser={profileUser} currentUser={currentUser} />
@@ -99,7 +103,10 @@ export default function UserProfilePage() {
   }
 
   return (
-    <AppLayout left={<CurrentUserCard />} right={<FollowSuggestions />}>
+    <AppLayout
+      left={isLoggedIn ? <CurrentUserCard /> : <WelcomeCard />}
+      right={isLoggedIn ? <FollowSuggestions /> : undefined}
+    >
       {content}
     </AppLayout>
   )
