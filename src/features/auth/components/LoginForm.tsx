@@ -46,8 +46,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
       if (!hasFieldErrors) {
         setError('root.server', {
           type: 'server',
-          message:
-            error instanceof Error ? error.message : 'Unable to log in right now.',
+          message: error instanceof Error ? error.message : 'Unable to log in right now.',
         })
       }
     }
@@ -81,7 +80,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
         </p>
       )}
       <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
-        {loginMutation.isPending ? 'Logging in…' : 'Login'}
+        {loginMutation.isPending ? 'Signing in…' : 'Sign In'}
       </Button>
     </form>
   )

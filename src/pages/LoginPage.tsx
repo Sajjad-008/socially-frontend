@@ -7,7 +7,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout
-      title="Login"
+      title="Sign In"
       subtitle="Welcome back. Enter your details to continue."
       footer={
         <p className="text-content-muted">

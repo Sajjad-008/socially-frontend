@@ -27,7 +27,7 @@ export default function WelcomeCard() {
       </p>
       <div className="mt-4 flex flex-col gap-2">
         <button type="button" className={logInClass} onClick={() => navigate('/login')}>
-          Log In
+          Sign In
         </button>
         <button
           type="button"
